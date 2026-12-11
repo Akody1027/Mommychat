@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MommyJobs — Flexible Remote Work</title>
+  <style>
+    :root {
+      --bg: #fdfbfc;
+      --surface: #ffffff;
+      --surface-soft: #fdf2f6;
+      --border: #f0e2e8;
+      --border-strong: #e4cdd7;
+      --text: #1e2430;
+      --text-muted: #667085;
+      --accent: #e06c96;
+      --accent-hover: #cc5682;
+      --accent-soft: #fcebf1;
+      --accent-ring: rgba(224, 108, 150, 0.22);
+      --green: #0f766e;
+      --green-soft: #e6f7f5;
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 10px rgba(30, 36, 48, 0.04);
+      --shadow-md: 0 8px 24px rgba(224, 108, 150, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: 92%;
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast {
+      margin-top: 16px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(30, 36, 48, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .brand h1 span {
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input[type="text"] {
+      padding-left: 40px;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .switch-wrap:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .switch-wrap input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      width: 34px;
+      height: 20px;
+      background: #dfd2d8;
+      border-radius: var(--radius-pill);
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s;
+    }
+
+    .switch-wrap input:checked + .switch-track {
+      background: var(--accent);
+    }
+
+    .switch-wrap input:checked + .switch-track::after {
+      transform: translateX(14px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+    }
+
+    .smart-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .smart-bar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .smart-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .smart-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, transform 0.18s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .badge.non-phone {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .card h2 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .meta {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .snippet {
+      font-size: 0.88rem;
+      color: #4b5563;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .apply-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      color: var(--accent-hover);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .apply-link:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .pagination-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        padding: 20px 14px 64px;
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .switch-wrap {
+        justify-content: space-between;
+      }
+      .tabs {
+        width: 100%;
+      }
+      .tab-btn {
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="3" ry="3"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+          </svg>
+        </div>
+        <h1>Mommy<span>Jobs</span></h1>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-feed" class="tab-btn active" role="tab" aria-selected="true">Live Jobs</button>
+        <button id="tab-platforms" class="tab-btn" role="tab" aria-selected="false">Flexible Platforms</button>
+      </div>
+    </header>
+
+    <section id="feed-view">
+      <div class="search-panel">
+        <form id="filter-form" class="filter-bar">
+          <div class="input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="keyword-input" type="text" placeholder="Search role or keyword (e.g. chat, data, support)" autocomplete="off" />
+          </div>
+
+          <select id="source-select" aria-label="Filter by source">
+            <option value="ALL">All Sources</option>
+            <option value="Rat Race Rebellion">Rat Race Rebellion</option>
+            <option value="WAHJobQueen">WAHJobQueen</option>
+            <option value="Remotive">Remotive</option>
+            <option value="We Work Remotely">We Work Remotely</option>
+          </select>
+
+          <label class="switch-wrap">
+            <span>Non-Phone</span>
+            <input id="non-phone-toggle" type="checkbox" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+
+          <button type="submit" class="btn-primary">Search</button>
+        </form>
+
+        <div class="smart-bar" id="smart-links-bar">
+          <span class="smart-bar-label">Quick Search:</span>
+        </div>
+      </div>
+
+      <div id="jobs-grid" class="grid"></div>
+      <div id="empty-state" class="state-box hidden">No matching live listings yet. Try a single keyword or use the Quick Search links above.</div>
+      <div id="loading-state" class="state-box hidden">Loading remote jobs...</div>
+
+      <div class="pagination-wrap">
+        <button id="load-more-btn" class="btn-secondary hidden">Load More Jobs</button>
+      </div>
+    </section>
+
+    <section id="platforms-view" class="hidden">
+      <div id="platforms-grid" class="grid"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      orderBy,
+      limit,
+      startAfter,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+
+
+
+
+
+    
+    // Firebase Initialization
+      const firebaseConfig = {
+        apiKey: "AIzaSyAQLpT8HHjE_wcjo7psPvT0igkew6iMqgw",
+        authDomain: "mommychat-b6e3c.firebaseapp.com",
+        projectId: "mommychat-b6e3c",
+        storageBucket: "mommychat-b6e3c.firebasestorage.app",
+        messagingSenderId: "355234858731",
+        appId: "1:355234858731:web:9d730c1154d10102d6a0ae",
+      };
+    
+    
+    
+    
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const PAGE_SIZE = 24;
+    let lastVisibleDoc = null;
+    let isLoading = false;
+
+    const SMART_BOARDS = [
+      {
+        name: "Indeed",
+        buildUrl: (q) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}&l=Remote&sc=0kf%3Aattr(DSQF7)%3B`
+      },
+      {
+        name: "LinkedIn",
+        buildUrl: (q) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&f_WT=2`
+      },
+      {
+        name: "Amazon",
+        buildUrl: (q) => `https://www.amazon.jobs/en/search?base_query=${encodeURIComponent(q)}&loc_query=Remote`
+      },
+      {
+        name: "Chewy",
+        buildUrl: (q) => `https://careers.chewy.com/us/en/search-results?keywords=${encodeURIComponent(q + " remote")}`
+      },
+      {
+        name: "Apple",
+        buildUrl: (q) => `https://jobs.apple.com/en-us/search?search=${encodeURIComponent(q + " home")}`
+      },
+      {
+        name: "LiveWorld",
+        buildUrl: () => "https://www.liveworld.com/careers"
+      }
+    ];
+
+    const ALWAYS_OPEN_PLATFORMS = [
+      { name: "DataAnnotation.tech", category: "AI Training", desc: "Self-paced AI response evaluation and writing tasks. Log in whenever you have time.", url: "https://www.dataannotation.tech" },
+      { name: "Outlier", category: "AI Training", desc: "Project-based AI model evaluation with flexible hours and no fixed shifts.", url: "https://outlier.ai" },
+      { name: "TELUS Digital", category: "Search Evaluator", desc: "Flexible part-time search quality rating and internet safety roles.", url: "https://www.telusinternational.com" },
+      { name: "Welocalize", category: "Search Evaluator", desc: "Remote search quality rater and ad evaluation roles with flexible weekly hours.", url: "https://www.welocalize.com/careers" },
+      { name: "The Mom Project", category: "Vetted Job Board", desc: "Family-friendly remote employers and returnship roles.", url: "https://themomproject.com" },
+      { name: "FlexJobs", category: "Paid Vetted Board", desc: "Hand-screened remote and part-time listings (paid subscription).", url: "https://www.flexjobs.com" },
+      { name: "Upwork", category: "Freelance", desc: "Virtual assistant, inbox management, and administrative client work.", url: "https://www.upwork.com" },
+      { name: "Fiverr", category: "Freelance", desc: "Offer packaged micro-services like Canva graphics or social media scheduling.", url: "https://www.fiverr.com" },
+      { name: "Rev", category: "Transcription", desc: "Work-whenever audio transcription and captioning.", url: "https://www.rev.com/freelancers" },
+      { name: "TranscribeMe", category: "Transcription", desc: "Short audio clip transcription with no minimum weekly hours.", url: "https://www.transcribeme.com/jobs" }
+    ];
+
+    const jobsGrid = document.getElementById("jobs-grid");
+    const emptyState = document.getElementById("empty-state");
+    const loadingState = document.getElementById("loading-state");
+    const loadMoreBtn = document.getElementById("load-more-btn");
+    const filterForm = document.getElementById("filter-form");
+    const keywordInput = document.getElementById("keyword-input");
+    const sourceSelect = document.getElementById("source-select");
+    const nonPhoneToggle = document.getElementById("non-phone-toggle");
+    const smartLinksBar = document.getElementById("smart-links-bar");
+    const tabFeed = document.getElementById("tab-feed");
+    const tabPlatforms = document.getElementById("tab-platforms");
+    const feedView = document.getElementById("feed-view");
+    const platformsView = document.getElementById("platforms-view");
+    const platformsGrid = document.getElementById("platforms-grid");
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast${isError ? " error" : ""}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.innerHTML;
+    }
+
+    function safeHref(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts || !ts.toDate) return "Recently";
+      const diffHours = Math.floor((Date.now() - ts.toDate().getTime()) / (1000 * 60 * 60));
+      if (diffHours < 1) return "Just now";
+      if (diffHours < 24) return `${diffHours}h ago`;
+      return `${Math.floor(diffHours / 24)}d ago`;
+    }
+
+    function renderSmartLinks() {
+      const rawKeyword = keywordInput.value.trim();
+      const nonPhonePart = nonPhoneToggle.checked ? " non phone" : "";
+      const effectiveQuery = (rawKeyword || "entry level remote") + nonPhonePart;
+
+      smartLinksBar.innerHTML = `<span class="smart-bar-label">Quick Search:</span>`;
+      for (const board of SMART_BOARDS) {
+        const a = document.createElement("a");
+        a.className = "smart-chip";
+        a.href = board.buildUrl(effectiveQuery);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `
+          <span>${escapeHtml(board.name)}</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        `;
+        smartLinksBar.appendChild(a);
+      }
+    }
+
+    function renderJobCard(job) {
+      const card = document.createElement("article");
+      card.className = "card";
+      const nonPhoneBadge = job.isNonPhone ? `<span class="badge non-phone">Non-Phone</span>` : "";
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="badges">
+            <span class="badge">${escapeHtml(job.source)}</span>
+            ${nonPhoneBadge}
+          </div>
+          <h2>${escapeHtml(job.title)}</h2>
+          <div class="meta">
+            <span>${escapeHtml(job.company)}</span>
+            <span>&bull;</span>
+            <span>${escapeHtml(job.location || "Remote")}</span>
+          </div>
+          <p class="snippet">${escapeHtml(job.snippet)}</p>
+        </div>
+        <div class="card-footer">
+          <span class="meta">${formatRelativeDate(job.postedAt)}</span>
+          <a class="apply-link" href="${safeHref(job.applyUrl)}" target="_blank" rel="noopener noreferrer">
+            Apply
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      `;
+      return card;
+    }
+
+    async function fetchJobs(reset = true) {
+      if (isLoading) return;
+      isLoading = true;
+
+      if (reset) {
+        lastVisibleDoc = null;
+        jobsGrid.innerHTML = "";
+        emptyState.classList.add("hidden");
+        loadMoreBtn.classList.add("hidden");
+        loadingState.classList.remove("hidden");
+      }
+
+      try {
+        const constraints = [];
+        const rawKeyword = keywordInput.value.trim().toLowerCase();
+        const primaryToken = rawKeyword.match(/[a-z0-9]{2,}/)?.[0] || "";
+        const selectedSource = sourceSelect.value;
+        const nonPhoneOnly = nonPhoneToggle.checked;
+
+        if (primaryToken) {
+          constraints.push(where("searchTokens", "array-contains", primaryToken));
+        }
+        if (selectedSource !== "ALL") {
+          constraints.push(where("source", "==", selectedSource));
+        }
+        if (nonPhoneOnly) {
+          constraints.push(where("isNonPhone", "==", true));
+        }
+
+        constraints.push(orderBy("postedAt", "desc"));
+        if (!reset && lastVisibleDoc) {
+          constraints.push(startAfter(lastVisibleDoc));
+        }
+        constraints.push(limit(PAGE_SIZE));
+
+        const snap = await getDocs(query(collection(db, "jobs"), ...constraints));
+        loadingState.classList.add("hidden");
+
+        if (snap.empty && reset) {
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        snap.forEach((doc) => {
+          jobsGrid.appendChild(renderJobCard(doc.data()));
+        });
+
+        lastVisibleDoc = snap.docs[snap.docs.length - 1] || null;
+        if (snap.docs.length === PAGE_SIZE) {
+          loadMoreBtn.classList.remove("hidden");
+        } else {
+          loadMoreBtn.classList.add("hidden");
+        }
+      } catch (err) {
+        loadingState.classList.add("hidden");
+        console.error(err);
+        showToast("Could not load live jobs. Check your Firebase config and Firestore rules.", true);
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    function renderPlatforms() {
+      platformsGrid.innerHTML = "";
+      for (const p of ALWAYS_OPEN_PLATFORMS) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="badges"><span class="badge">${escapeHtml(p.category)}</span></div>
+            <h2>${escapeHtml(p.name)}</h2>
+            <p class="snippet">${escapeHtml(p.desc)}</p>
+          </div>
+          <div class="card-footer">
+            <span class="meta">Always Open</span>
+            <a class="apply-link" href="${safeHref(p.url)}" target="_blank" rel="noopener noreferrer">
+              Visit
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+          </div>
+        `;
+        platformsGrid.appendChild(card);
+      }
+    }
+
+    filterForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderSmartLinks();
+      fetchJobs(true);
+    });
+
+    keywordInput.addEventListener("input", renderSmartLinks);
+    sourceSelect.addEventListener("change", () => fetchJobs(true));
+    nonPhoneToggle.addEventListener("change", () => {
+      renderSmartLinks();
+      fetchJobs(true);
+    });
+    loadMoreBtn.addEventListener("click", () => fetchJobs(false));
+
+    tabFeed.addEventListener("click", () => {
+      tabFeed.classList.add("active");
+      tabFeed.setAttribute("aria-selected", "true");
+      tabPlatforms.classList.remove("active");
+      tabPlatforms.setAttribute("aria-selected", "false");
+      feedView.classList.remove("hidden");
+      platformsView.classList.add("hidden");
+    });
+
+    tabPlatforms.addEventListener("click", () => {
+      tabPlatforms.classList.add("active");
+      tabPlatforms.setAttribute("aria-selected", "true");
+      tabFeed.classList.remove("active");
+      tabFeed.setAttribute("aria-selected", "false");
+      platformsView.classList.remove("hidden");
+      feedView.classList.add("hidden");
+    });
+
+    renderSmartLinks();
+    renderPlatforms();
+    fetchJobs(true);
+  </script>
+</body>
+</html>
