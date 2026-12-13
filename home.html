@@ -16,7 +16,7 @@
         --dark-pink: #c9184a;
         --text-dark: #590d22;
         --text-light: #800f2f;
-        --white: #ffffff; 
+        --white: #ffffff;
         --glass-bg: rgba(255, 255, 255, 0.85);
         --input-border: #f8cdda;
       }
@@ -101,12 +101,55 @@
 
       .auth-slider {
         display: flex;
-        width: 300%;
+        width: 400%;
         transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
       }
       .auth-panel {
-        width: 33.3333%;
+        width: 25%;
         padding: 1rem 2.5rem 2.5rem;
+      }
+      .form-control-textarea {
+        resize: vertical;
+        min-height: 76px;
+        line-height: 1.45;
+      }
+      .honeypot-field {
+        display: none;
+      }
+      .switch-text.secondary-switch {
+        margin-top: 0.7rem;
+      }
+      .request-success-box {
+        display: none;
+        text-align: center;
+        padding: 0.75rem 0;
+      }
+      .request-success-box.active {
+        display: block;
+      }
+      .request-success-icon {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        background: var(--bg-color);
+        border: 2px solid var(--primary-pink);
+        color: var(--dark-pink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .request-success-box h3 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--dark-pink);
+        margin-bottom: 0.5rem;
+      }
+      .request-success-box p {
+        font-size: 0.92rem;
+        color: var(--text-light);
+        line-height: 1.5;
+        margin-bottom: 1.35rem;
       }
 
       /* Form Elements */
@@ -276,6 +319,11 @@
             <div class="switch-text">
               Returning user? <a onclick="slideTo('login')">Sign In</a>
             </div>
+
+            <div class="switch-text secondary-switch">
+              Need a member code?
+              <a onclick="slideTo('request')">Request one</a>
+            </div>
           </div>
 
           <!-- Login Panel -->
@@ -322,6 +370,11 @@
             </form>
             <div class="switch-text">
               Have an invite code? <a onclick="slideTo('verify')">Verify it</a>
+            </div>
+
+            <div class="switch-text secondary-switch">
+              New to Mommychat?
+              <a onclick="slideTo('request')">Request a member code</a>
             </div>
           </div>
 
@@ -400,6 +453,108 @@
               Already have an account? <a onclick="slideTo('login')">Sign In</a>
             </div>
           </div>
+
+          <!-- Request Member Code Panel -->
+          <div class="auth-panel" id="panel-request">
+            <form
+              id="request-code-form"
+              name="member-code-request"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+            >
+              <input
+                type="hidden"
+                name="form-name"
+                value="member-code-request"
+              />
+              <p class="honeypot-field">
+                <label>Do not fill this out: <input name="bot-field" /></label>
+              </p>
+
+              <div class="form-group">
+                <label for="req-name">Full Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="req-name"
+                  name="fullName"
+                  placeholder="Your full name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="req-email">Email Address (Code Sent Here)</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="req-email"
+                  name="email"
+                  placeholder="you@email.com"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="req-context">Quick Intro</label>
+                <textarea
+                  class="form-control form-control-textarea"
+                  id="req-context"
+                  name="momContext"
+                  rows="2"
+                  placeholder="Tell us briefly about your family or how you found Mommychat"
+                  required
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                id="req-btn"
+                disabled
+              >
+                <span class="btn-text">Request Member Code</span>
+                <div class="btn-spinner" id="req-spinner"></div>
+              </button>
+            </form>
+
+            <div class="request-success-box" id="request-success-box">
+              <div class="request-success-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="26"
+                  height="26"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <h3>Request Received</h3>
+              <p>
+                Once verified, your private member code will be sent to
+                <strong id="req-confirmed-email"></strong>.
+              </p>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="slideTo('verify')"
+              >
+                Enter Member Code
+              </button>
+            </div>
+
+            <div class="switch-text">
+              Have a code already? <a onclick="slideTo('verify')">Verify it</a>
+            </div>
+            <div class="switch-text secondary-switch">
+              Returning user? <a onclick="slideTo('login')">Sign In</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -417,16 +572,26 @@
       const authTitle = document.getElementById("auth-title");
 
       function slideTo(panel) {
-        if (panel === "signup") {
-          slider.style.transform = "translateX(-66.6666%)";
+        if (panel === "request") {
+          slider.style.transform = "translateX(-75%)";
+          authTitle.innerText = "Request Member Code";
+        } else if (panel === "signup") {
+          slider.style.transform = "translateX(-50%)";
           authTitle.innerText = "Create Account";
         } else if (panel === "login") {
-          slider.style.transform = "translateX(-33.3333%)";
+          slider.style.transform = "translateX(-25%)";
           authTitle.innerText = "Welcome Back";
         } else {
           slider.style.transform = "translateX(0)";
           authTitle.innerText = "Private Access";
         }
+      }
+
+      const initialPanelParam = new URLSearchParams(window.location.search).get(
+        "panel"
+      );
+      if (initialPanelParam === "request" || initialPanelParam === "login") {
+        slideTo(initialPanelParam);
       }
 
       // Password Visibility Toggle
@@ -512,19 +677,13 @@
       }
       const auth = firebase.auth();
       const db = firebase.firestore();
-      
-      
-      
-      
+
       function getPostAuthRedirect() {
         const params = new URLSearchParams(window.location.search);
         const target = (params.get("returnTo") || "").trim();
         const allowed = ["mommyjobs.html", "mommyjobs", "profile.html"];
         return allowed.includes(target) ? target : "profile.html";
       }
-      
-      
-      
 
       // Redirect active sessions immediately
       auth.onAuthStateChanged((user) => {
@@ -673,6 +832,81 @@
             document.getElementById("signup-spinner").style.display = "none";
           }
         });
+
+      // Member Code Request (Netlify Forms)
+      const reqForm = document.getElementById("request-code-form");
+      const reqName = document.getElementById("req-name");
+      const reqEmail = document.getElementById("req-email");
+      const reqContext = document.getElementById("req-context");
+      const reqBtn = document.getElementById("req-btn");
+      const reqSuccessBox = document.getElementById("request-success-box");
+      const reqConfirmedEmail = document.getElementById("req-confirmed-email");
+
+      function validateRequestForm() {
+        if (
+          reqName.value.trim() !== "" &&
+          reqEmail.value.trim() !== "" &&
+          reqEmail.checkValidity() &&
+          reqContext.value.trim() !== ""
+        ) {
+          reqBtn.disabled = false;
+        } else {
+          reqBtn.disabled = true;
+        }
+      }
+
+      ["input", "keyup", "change"].forEach((evt) => {
+        reqName.addEventListener(evt, validateRequestForm);
+        reqEmail.addEventListener(evt, validateRequestForm);
+        reqContext.addEventListener(evt, validateRequestForm);
+      });
+
+      reqForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const submittedEmail = reqEmail.value.trim();
+        reqBtn.disabled = true;
+        document.querySelector("#req-btn .btn-text").style.display = "none";
+        document.getElementById("req-spinner").style.display = "block";
+
+        const existingErr = document.getElementById("req-error-msg");
+        if (existingErr) existingErr.remove();
+
+        try {
+          const encodedBody = new URLSearchParams(
+            new FormData(reqForm)
+          ).toString();
+
+          const response = await fetch("/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: encodedBody,
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              "Could not submit your request right now. Please try again."
+            );
+          }
+
+          reqConfirmedEmail.textContent = submittedEmail;
+          reqForm.style.display = "none";
+          reqSuccessBox.classList.add("active");
+          reqForm.reset();
+        } catch (error) {
+          const errNode = displayAuthError(
+            "req-error-msg",
+            error.message || "Submission failed. Please check your connection."
+          );
+          reqBtn.parentNode.insertBefore(errNode, reqBtn);
+          reqBtn.disabled = false;
+        } finally {
+          document.querySelector("#req-btn .btn-text").style.display = "block";
+          document.getElementById("req-spinner").style.display = "none";
+        }
+      });
     </script>
   </body>
 </html>
