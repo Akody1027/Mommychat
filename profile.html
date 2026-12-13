@@ -26,7 +26,7 @@
                 scaleRatio +
                 ", user-scalable=no"
             );
-          } 
+          }
         }
       })();
     </script>
@@ -4579,6 +4579,20 @@
           </svg>
         </button>
 
+        <a
+          class="toolbar-btn"
+          id="mommyjobs-nav-btn"
+          href="mommyjobs.html"
+          aria-label="Open MommyJobs"
+          title="MommyJobs"
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path
+              d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-2 .89-2 2v11c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"
+            />
+          </svg>
+        </a>
+
         <button class="toolbar-btn" id="inbox-toggle">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
             <path
@@ -4671,31 +4685,22 @@
         >
           Select Package
         </h3>
+
         <div class="tile-grid">
           <div class="tile token-pkg" id="pkg-50">
             <strong>50 Tokens</strong>
             $4.99
           </div>
-          <div
-            class="tile token-pkg"
-            id="pkg-120"
-            style="
-              border-color: var(--primary-pink);
-              background: var(--bg-color);
-              box-shadow: inset 0 0 0 1px var(--primary-pink);
-            "
-          >
-            <strong>120 Tokens</strong>
-            $9.99<br /><span
-              style="font-size: 0.75rem; color: var(--primary-pink)"
-              >+20 Bonus</span
-            >
+          <div class="tile token-pkg" id="pkg-100">
+            <strong>100 Tokens</strong>
+            $9.99
           </div>
-          <div class="tile token-pkg" id="pkg-250">
-            <strong>250 Tokens</strong>
+          <div class="tile token-pkg" id="pkg-200">
+            <strong>200 Tokens</strong>
             $19.99
           </div>
         </div>
+
         <button
           class="action-btn"
           id="btn-back-wallet"
@@ -7935,26 +7940,30 @@
 
       // Stripe Payment Links Checkout
       // Update these URLs in the future with your real Stripe Payment Links
-      document.getElementById("pkg-50").addEventListener("click", () => {
-        if (currentUser)
+
+      const PROFILE_STRIPE_LINKS = {
+        50: "",
+        100: "",
+        200: "",
+      };
+      ["50", "100", "200"].forEach((pkg) => {
+        const el = document.getElementById("pkg-" + pkg);
+        if (!el) return;
+        el.addEventListener("click", () => {
+          if (!currentUser) return;
+          const url = PROFILE_STRIPE_LINKS[pkg];
+          if (!url) {
+            showCustomAlert("Live Stripe checkout link is not configured yet.");
+            return;
+          }
+          const sep = url.includes("?") ? "&" : "?";
           window.open(
-            `https://buy.stripe.com/test_50tokens?client_reference_id=${currentUser.uid}`,
+            `${url}${sep}client_reference_id=${encodeURIComponent(
+              currentUser.uid
+            )}`,
             "_blank"
           );
-      });
-      document.getElementById("pkg-120").addEventListener("click", () => {
-        if (currentUser)
-          window.open(
-            `https://buy.stripe.com/test_120tokens?client_reference_id=${currentUser.uid}`,
-            "_blank"
-          );
-      });
-      document.getElementById("pkg-250").addEventListener("click", () => {
-        if (currentUser)
-          window.open(
-            `https://buy.stripe.com/test_250tokens?client_reference_id=${currentUser.uid}`,
-            "_blank"
-          );
+        });
       });
 
       // Dynamic Stories Carousel Listener
