@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MommyJobs — Flexible Remote Work</title>
+  <title>MommyJobs — Flexible Remote Work &amp; AI Resume Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
       --bg: #fdfbfc;
@@ -15,13 +16,18 @@
       --text-muted: #667085;
       --accent: #e06c96;
       --accent-hover: #cc5682;
+      --accent-deep: #b83264;
       --accent-soft: #fcebf1;
-      --accent-ring: rgba(224, 108, 150, 0.22);
+      --accent-ring: rgba(224, 108, 150, 0.24);
       --green: #0f766e;
       --green-soft: #e6f7f5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
       --danger: #dc2626;
+      --danger-soft: #fef2f2;
       --shadow-sm: 0 2px 10px rgba(30, 36, 48, 0.04);
-      --shadow-md: 0 8px 24px rgba(224, 108, 150, 0.08);
+      --shadow-md: 0 8px 24px rgba(224, 108, 150, 0.09);
+      --shadow-lg: 0 20px 50px rgba(30, 36, 48, 0.16);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-pill: 999px;
@@ -47,9 +53,9 @@
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 1000;
+      z-index: 3000;
       width: 92%;
-      max-width: 420px;
+      max-width: 440px;
       pointer-events: none;
     }
 
@@ -61,8 +67,8 @@
       border: 1px solid var(--border-strong);
       color: var(--text);
       font-size: 0.9rem;
-      font-weight: 500;
-      box-shadow: 0 12px 28px rgba(30, 36, 48, 0.12);
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(30, 36, 48, 0.14);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -79,21 +85,29 @@
     .toast.error {
       border-color: var(--danger);
       color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .toast.success {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
     }
 
     .container {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 20px 80px;
+      padding: 22px 18px 90px;
     }
 
+    /* Header & Account Strip */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 28px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .brand {
@@ -103,8 +117,8 @@
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
@@ -113,7 +127,7 @@
     }
 
     .brand h1 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--text);
@@ -121,6 +135,131 @@
 
     .brand h1 span {
       color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .token-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--accent-deep);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .token-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .token-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+
+    .nav-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav-link-pill:hover {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    /* Twinkling Claim CTA */
+    @keyframes twinkleGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(224, 108, 150, 0.45), 0 6px 18px rgba(224, 108, 150, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(224, 108, 150, 0), 0 8px 24px rgba(204, 86, 130, 0.45);
+      }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(260%) skewX(-22deg); }
+    }
+
+    .twinkle-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      animation: twinkleGlow 2.4s ease-in-out infinite;
+      transition: transform 0.15s ease;
+    }
+
+    .twinkle-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: shimmerSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .twinkle-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .twinkle-btn.claimed {
+      animation: none;
+      background: var(--surface);
+      color: var(--accent-deep);
+      border: 1.5px solid var(--accent);
+    }
+
+    .twinkle-btn.claimed::after {
+      display: none;
+    }
+
+    /* Main Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
     }
 
     .tabs {
@@ -136,11 +275,14 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      padding: 8px 18px;
+      padding: 9px 18px;
       border-radius: var(--radius-pill);
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -153,13 +295,28 @@
       color: #ffffff;
     }
 
+    .tab-pill-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .tab-btn.active .tab-pill-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Filter Panel */
     .search-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 18px;
       box-shadow: var(--shadow-md);
-      margin-bottom: 28px;
+      margin-bottom: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -167,7 +324,7 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      grid-template-columns: 1.5fr 1fr 0.9fr 0.9fr;
       gap: 10px;
       align-items: center;
     }
@@ -186,6 +343,9 @@
     }
 
     input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea,
     select {
       width: 100%;
       background: var(--bg);
@@ -193,118 +353,77 @@
       color: var(--text);
       padding: 11px 14px;
       border-radius: var(--radius-md);
+      font-family: inherit;
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
-    input[type="text"] {
+    .input-wrap input[type="text"] {
       padding-left: 40px;
     }
 
-    input[type="text"]:focus,
+    input:focus,
+    textarea:focus,
     select:focus {
       background: var(--surface);
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
 
-    .switch-wrap {
+    .pill-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .switch-wrap:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-soft);
-    }
-
-    .switch-wrap input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .switch-track {
-      width: 34px;
-      height: 20px;
-      background: #dfd2d8;
+      gap: 6px;
+      padding: 7px 13px;
       border-radius: var(--radius-pill);
-      position: relative;
-      transition: background 0.2s;
-      flex-shrink: 0;
-    }
-
-    .switch-track::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-      transition: transform 0.2s;
-    }
-
-    .switch-wrap input:checked + .switch-track {
-      background: var(--accent);
-    }
-
-    .switch-wrap input:checked + .switch-track::after {
-      transform: translateX(14px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 11px 22px;
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.12s;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-secondary {
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 10px 24px;
-      border-radius: var(--radius-pill);
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
+      transition: all 0.18s ease;
     }
 
-    .btn-secondary:hover {
-      background: var(--surface-soft);
+    .filter-pill:hover {
       border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .results-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .reset-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-hover);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     .smart-bar {
@@ -317,8 +436,8 @@
     }
 
     .smart-bar-label {
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 800;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -329,13 +448,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
@@ -346,9 +465,58 @@
       color: var(--accent-hover);
     }
 
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.12s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+      color: var(--accent-deep);
+    }
+
+    /* Job Grid & Cards */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 18px;
     }
 
@@ -360,9 +528,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       box-shadow: var(--shadow-sm);
       transition: border-color 0.2s, transform 0.18s, box-shadow 0.2s;
+      cursor: pointer;
     }
 
     .card:hover {
@@ -371,10 +540,11 @@
       box-shadow: var(--shadow-md);
     }
 
-    .card-header {
+    .card-top-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .badges {
@@ -384,28 +554,71 @@
     }
 
     .badge {
-      font-size: 0.74rem;
-      font-weight: 600;
+      font-size: 0.73rem;
+      font-weight: 700;
       padding: 3px 10px;
       border-radius: var(--radius-pill);
       background: var(--accent-soft);
-      color: var(--accent-hover);
+      color: var(--accent-deep);
+    }
+
+    .badge.pay {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .badge.pay-muted {
+      background: #f3f4f6;
+      color: var(--text-muted);
     }
 
     .badge.non-phone {
-      background: var(--green-soft);
-      color: var(--green);
+      background: #eef6ff;
+      color: #1d4ed8;
+    }
+
+    .badge.beginner {
+      background: #fdf2f8;
+      color: #be185d;
+    }
+
+    .badge.perk {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .bookmark-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .bookmark-btn:hover,
+    .bookmark-btn.saved {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
     }
 
     .card h2 {
       font-size: 1.04rem;
-      font-weight: 700;
-      line-height: 1.38;
+      font-weight: 800;
+      line-height: 1.35;
       color: var(--text);
+      margin-top: 4px;
     }
 
     .meta {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
@@ -414,7 +627,7 @@
     }
 
     .snippet {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: #4b5563;
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -426,21 +639,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .apply-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 6px 13px;
       border-radius: var(--radius-pill);
       background: var(--surface-soft);
-      color: var(--accent-hover);
+      color: var(--accent-deep);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.85rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: none;
+      cursor: pointer;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -449,15 +671,21 @@
       color: #ffffff;
     }
 
-    .pagination-wrap {
-      display: flex;
-      justify-content: center;
-      margin-top: 32px;
+    .apply-link.outline {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .apply-link.outline:hover {
+      border-color: var(--accent);
+      color: var(--accent-deep);
+      background: var(--surface-soft);
     }
 
     .state-box {
       text-align: center;
-      padding: 56px 24px;
+      padding: 54px 24px;
       color: var(--text-muted);
       background: var(--surface);
       border: 1px dashed var(--border-strong);
@@ -465,26 +693,574 @@
       font-size: 0.95rem;
     }
 
+    .pagination-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    /* Modals (Job Detail & Wallet) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 36, 48, 0.45);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer > * {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .detail-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    .detail-section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-deep);
+      margin-bottom: 6px;
+    }
+
+    /* Wallet Packages Grid */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .wallet-pkg {
+      padding: 16px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .wallet-pkg:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .wallet-pkg strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--accent-deep);
+      margin-bottom: 4px;
+    }
+
+    .wallet-pkg span {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Resume Builder Layout */
+    .resume-status-banner {
+      background: linear-gradient(135deg, #fff5f8, #fcebf1);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .resume-status-banner h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .resume-status-banner p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .resume-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .studio-step-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .target-job-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-dropzone:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .upload-dropzone p {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .upload-dropzone small {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .mom-skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .mom-skill-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .mom-skill-card:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .mom-skill-card input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .mom-skill-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+
+    .mom-skill-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tech-chip {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tech-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .builder-action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .builder-action-row > * {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    /* Protected Preview Sheet & Screenshot Deterrents */
+    .preview-shell {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .preview-sheet {
+      padding: 24px 22px;
+      font-size: 0.84rem;
+      color: #1f2937;
+      line-height: 1.48;
+      position: relative;
+      transition: filter 0.18s ease;
+    }
+
+    .preview-shell.locked .preview-sheet {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .preview-shell.shield-blur .preview-sheet {
+      filter: blur(11px);
+    }
+
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background-repeat: repeat;
+      background-size: 260px 180px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='180'%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='rgba(204,86,130,0.22)' font-family='sans-serif' font-size='13' font-weight='800' transform='rotate(-26 130 90)'%3EMOMMYJOBS PREVIEW • UNLOCK PDF%3C/text%3E%3C/svg%3E");
+    }
+
+    .preview-shell:not(.locked) .watermark-layer {
+      display: none;
+    }
+
+    .shield-overlay-msg {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: rgba(255, 255, 255, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      font-weight: 800;
+      color: var(--accent-deep);
+      cursor: pointer;
+    }
+
+    .preview-shell.shield-blur .shield-overlay-msg {
+      display: flex;
+    }
+
+    .resume-doc-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #111827;
+      letter-spacing: -0.02em;
+    }
+
+    .resume-doc-headline {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin-top: 2px;
+    }
+
+    .resume-doc-contact {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #e5e7eb;
+    }
+
+    .resume-doc-heading {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #374151;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .resume-doc-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .resume-doc-skill {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    .resume-doc-exp-item {
+      margin-bottom: 10px;
+    }
+
+    .resume-doc-exp-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .resume-doc-exp-org {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .resume-doc-bullets {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cover-letter-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #d1d5db;
+      white-space: pre-wrap;
+      font-size: 0.82rem;
+      color: #374151;
+    }
+
+    .manual-editor-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-gate-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .auth-gate-box h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .auth-gate-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 500px;
+    }
+
     .hidden {
       display: none !important;
     }
 
-    @media (max-width: 780px) {
-      .container {
-        padding: 20px 14px 64px;
+    .print-blocked-notice {
+      display: none;
+    }
+
+    @media print {
+      .preview-shell.locked {
+        display: none !important;
       }
+      .print-blocked-notice.active {
+        display: block !important;
+        padding: 40px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+    }
+
+    @media (max-width: 900px) {
       .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .resume-layout {
         grid-template-columns: 1fr;
       }
-      .switch-wrap {
-        justify-content: space-between;
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        padding: 16px 12px 72px;
+      }
+      .filter-bar,
+      .form-grid-2,
+      .wallet-grid {
+        grid-template-columns: 1fr;
       }
       .tabs {
         width: 100%;
       }
       .tab-btn {
         flex: 1;
-        text-align: center;
+        justify-content: center;
+        padding: 9px 10px;
+        font-size: 0.82rem;
       }
     }
   </style>
@@ -504,125 +1280,436 @@
         <h1>Mommy<span>Jobs</span></h1>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button id="tab-feed" class="tab-btn active" role="tab" aria-selected="true">Live Jobs</button>
-        <button id="tab-platforms" class="tab-btn" role="tab" aria-selected="false">Flexible Platforms</button>
+      <div class="header-actions">
+        <button id="header-claim-btn" class="twinkle-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"></path>
+          </svg>
+          <span id="header-claim-text">Claim Free Resume</span>
+        </button>
+
+        <button id="wallet-pill-btn" class="token-pill hidden" type="button">
+          <img src="Mtoken.PNG" class="token-icon" alt="Token" />
+          <span id="header-token-count">0</span>
+        </button>
+
+        <a id="header-auth-link" class="nav-link-pill" href="home.html?returnTo=mommyjobs.html">Sign In</a>
+        <a id="header-mommychat-link" class="nav-link-pill hidden" href="profile.html">MommyChat</a>
       </div>
     </header>
 
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist">
+        <button id="tab-feed" class="tab-btn active" role="tab" aria-selected="true">Live Jobs</button>
+        <button id="tab-resume" class="tab-btn" role="tab" aria-selected="false">
+          Resume Builder
+          <span id="resume-tab-badge" class="tab-pill-tag">1 Free</span>
+        </button>
+        <button id="tab-platforms" class="tab-btn" role="tab" aria-selected="false">Flexible Platforms</button>
+      </div>
+    </div>
+
+    <!-- LIVE JOBS VIEW -->
     <section id="feed-view">
       <div class="search-panel">
-        <form id="filter-form" class="filter-bar">
+        <div class="filter-bar">
           <div class="input-wrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="keyword-input" type="text" placeholder="Search role or keyword (e.g. chat, data, support)" autocomplete="off" />
+            <input id="keyword-input" type="text" placeholder="Search role, company, or skill (e.g. chat, data, chewy)" autocomplete="off" />
           </div>
 
-          <select id="source-select" aria-label="Filter by source">
-            <option value="ALL">All Sources</option>
-            <option value="Rat Race Rebellion">Rat Race Rebellion</option>
-            <option value="WAHJobQueen">WAHJobQueen</option>
-            <option value="Remotive">Remotive</option>
-            <option value="We Work Remotely">We Work Remotely</option>
+          <select id="category-select" aria-label="Filter by category">
+            <option value="ALL">All Categories</option>
+            <option value="Customer Support">Customer Support</option>
+            <option value="Data Entry">Data Entry</option>
+            <option value="Admin & VA">Admin &amp; VA</option>
+            <option value="Moderation & Content">Moderation &amp; Content</option>
+            <option value="AI & Search Rating">AI &amp; Search Rating</option>
+            <option value="Sales & Outreach">Sales &amp; Outreach</option>
+            <option value="Other">Other Remote</option>
           </select>
 
-          <label class="switch-wrap">
-            <span>Non-Phone</span>
-            <input id="non-phone-toggle" type="checkbox" />
-            <span class="switch-track" aria-hidden="true"></span>
-          </label>
+          <select id="pay-select" aria-label="Filter by pay">
+            <option value="ALL">Any Pay</option>
+            <option value="LISTED">Pay Listed Only</option>
+            <option value="15">$15+ / hr</option>
+            <option value="18">$18+ / hr</option>
+            <option value="20">$20+ / hr</option>
+          </select>
 
-          <button type="submit" class="btn-primary">Search</button>
-        </form>
+          <select id="sort-select" aria-label="Sort jobs">
+            <option value="newest">Sort: Newest</option>
+            <option value="pay">Sort: Highest Pay</option>
+            <option value="beginner">Sort: Best for Beginners</option>
+          </select>
+        </div>
+
+        <div class="pill-filters">
+          <button type="button" class="filter-pill" data-filter="nonPhone">Non-Phone Only</button>
+          <button type="button" class="filter-pill" data-filter="flexible">Part-Time / Flexible</button>
+          <button type="button" class="filter-pill" data-filter="equipment">Equipment Provided</button>
+          <button type="button" class="filter-pill" data-filter="zeroExp">Zero Experience</button>
+          <button type="button" class="filter-pill" data-filter="includeExperienced">Include Experienced Roles</button>
+          <button type="button" class="filter-pill" data-filter="savedOnly">Saved Jobs</button>
+        </div>
 
         <div class="smart-bar" id="smart-links-bar">
           <span class="smart-bar-label">Quick Search:</span>
         </div>
       </div>
 
+      <div class="results-meta-row">
+        <span id="results-count-text">Loading remote jobs...</span>
+        <button id="reset-filters-btn" class="reset-link-btn hidden" type="button">Reset Filters</button>
+      </div>
+
       <div id="jobs-grid" class="grid"></div>
-      <div id="empty-state" class="state-box hidden">No matching live listings yet. Try a single keyword or use the Quick Search links above.</div>
-      <div id="loading-state" class="state-box hidden">Loading remote jobs...</div>
+      <div id="empty-state" class="state-box hidden">No matching jobs right now. Try clearing a filter, toggling "Include Experienced Roles", or using the Quick Search links above.</div>
+      <div id="loading-state" class="state-box">Loading remote jobs...</div>
 
       <div class="pagination-wrap">
-        <button id="load-more-btn" class="btn-secondary hidden">Load More Jobs</button>
+        <button id="load-more-btn" class="btn-secondary hidden" type="button">Show More Jobs</button>
       </div>
     </section>
 
+    <!-- RESUME BUILDER VIEW -->
+    <section id="resume-view" class="hidden">
+      <div id="resume-auth-gate" class="auth-gate-box hidden">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <h2>Build Your Real-Life, Employer-Ready Resume</h2>
+        <p>
+          Your first tailored resume and cover letter PDF is completely free with a MommyChat account. Check the everyday skills you already handle at home, upload an optional old resume, edit until you love it, and download a clean ATS PDF. Every additional custom resume after your free one is just 10 tokens.
+        </p>
+        <a class="twinkle-btn" href="home.html?returnTo=mommyjobs.html" style="text-decoration:none;">
+          Sign In to MommyChat &amp; Claim Free Resume
+        </a>
+      </div>
+
+      <div id="resume-studio-wrap" class="hidden">
+        <div class="resume-status-banner">
+          <div>
+            <h2 id="resume-banner-title">Claim Your 1 Free Tailored Resume</h2>
+            <p id="resume-banner-sub">Build, tweak, and save your progress for later. Your free claim is only used when you click "Yes, I'm Happy — Download PDF".</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-start-new-resume" class="btn-secondary" type="button">Start New Draft</button>
+            <button id="btn-resume-topup" class="btn-primary hidden" type="button">Get Tokens</button>
+          </div>
+        </div>
+
+        <div class="resume-layout">
+          <!-- Left: Input Builder -->
+          <div class="studio-card">
+            <div class="studio-step-title">
+              <span class="step-num">1</span>
+              Target Job (Optional — Auto-Filled When Picked From Feed)
+            </div>
+
+            <div id="target-job-chip" class="target-job-box hidden">
+              <div>
+                <div style="font-weight:800; font-size:0.9rem;" id="target-job-label">Role</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);" id="target-job-company">Company</div>
+              </div>
+              <button id="clear-target-job-btn" class="btn-secondary" type="button" style="padding:5px 10px; font-size:0.78rem;">Clear</button>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label for="rb-target-title">Target Job Title</label>
+                <input id="rb-target-title" type="text" placeholder="e.g. Remote Chat Support Specialist" />
+              </div>
+              <div class="field-group">
+                <label for="rb-target-company">Company Name</label>
+                <input id="rb-target-company" type="text" placeholder="e.g. Chewy or Any Remote Employer" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="rb-target-details">Job Description / Key Duties (Paste to tailor keywords)</label>
+              <textarea id="rb-target-details" rows="2" placeholder="Optional: paste the job summary or requirements..."></textarea>
+            </div>
+
+            <div class="studio-step-title">
+              <span class="step-num">2</span>
+              Your Contact Details
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field-group">
+                <label for="rb-name">Full Name</label>
+                <input id="rb-name" type="text" placeholder="Your full name" />
+              </div>
+              <div class="field-group">
+                <label for="rb-email">Email Address</label>
+                <input id="rb-email" type="email" placeholder="you@email.com" />
+              </div>
+              <div class="field-group">
+                <label for="rb-phone">Phone Number</label>
+                <input id="rb-phone" type="tel" placeholder="(555) 123-4567" />
+              </div>
+              <div class="field-group">
+                <label for="rb-location">City &amp; State</label>
+                <input id="rb-location" type="text" placeholder="e.g. Omaha, NE (Remote)" />
+              </div>
+            </div>
+
+            <div class="studio-step-title">
+              <span class="step-num">3</span>
+              Upload Old Resume (Optional) or Enter Past Experience
+            </div>
+
+            <label class="upload-dropzone" for="rb-file-input">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <p id="rb-file-label">Tap to upload PDF, Photo of Resume, or TXT (Max 4 MB)</p>
+              <small>Privacy-first: processed in memory only and never stored on our servers.</small>
+            </label>
+            <input id="rb-file-input" type="file" accept=".pdf,.txt,image/jpeg,image/png,image/webp" class="hidden" />
+
+            <div class="field-group">
+              <label for="rb-background">Past Jobs, Volunteer Work, or Education (Leave blank if starting from scratch)</label>
+              <textarea id="rb-background" rows="3" placeholder="e.g. Cashier at Target 2019-2021, PTA volunteer, High School Diploma..."></textarea>
+            </div>
+
+            <div class="studio-step-title">
+              <span class="step-num">4</span>
+              Mom Baseline Transferable Skills (Check What You Actually Do)
+            </div>
+
+            <div class="mom-skills-grid" id="mom-skills-grid"></div>
+
+            <label class="mom-skill-card">
+              <input id="rb-caregiver-toggle" type="checkbox" checked />
+              <div>
+                <span class="mom-skill-title">Include "Household Operations &amp; Family Management" Entry</span>
+                <span class="mom-skill-sub">Professionally bridges a stay-at-home career gap using only the real skills you checked above.</span>
+              </div>
+            </label>
+
+            <div class="field-group" id="rb-caregiver-years-wrap">
+              <label for="rb-caregiver-years">Years Managing Household</label>
+              <input id="rb-caregiver-years" type="text" value="2021 – Present" placeholder="e.g. 2020 – Present" />
+            </div>
+
+            <div class="field-group">
+              <label>Comfortable Tools &amp; Tech</label>
+              <div class="tech-chips" id="tech-chips-wrap"></div>
+            </div>
+
+            <div class="builder-action-row">
+              <button id="btn-save-draft" class="btn-secondary" type="button">Save for Later</button>
+              <button id="btn-generate-resume" class="btn-primary" type="button">Build Tailored Resume</button>
+            </div>
+            <div id="ai-passes-note" style="font-size:0.78rem; color:var(--text-muted); text-align:center;">
+              Includes up to 3 AI generation/polish passes per draft + unlimited manual text editing.
+            </div>
+          </div>
+
+          <!-- Right: Protected Preview, Manual Editor & Unlock -->
+          <div class="studio-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <div class="studio-step-title">
+                <span class="step-num">5</span>
+                Preview, Polish &amp; Download
+              </div>
+              <span id="preview-lock-badge" class="badge">Preview Locked</span>
+            </div>
+
+            <div id="preview-empty-box" class="state-box" style="padding:36px 18px;">
+              Fill out the left side and tap <strong>Build Tailored Resume</strong>. Your preview and cover letter will appear here.
+            </div>
+
+            <div id="preview-active-wrap" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+              <div id="preview-shell" class="preview-shell locked">
+                <div class="watermark-layer" aria-hidden="true"></div>
+                <div id="shield-overlay-msg" class="shield-overlay-msg">
+                  Preview paused for protection. Tap here to resume viewing.
+                </div>
+                <div id="preview-sheet" class="preview-sheet"></div>
+              </div>
+              <div id="print-blocked-notice" class="print-blocked-notice active">
+                Unlock your resume inside MommyJobs to download a clean, watermark-free PDF.
+              </div>
+
+              <!-- AI Refinement Pass -->
+              <div id="ai-tweak-row" style="display:flex; gap:8px;">
+                <input id="rb-tweak-input" type="text" placeholder="Optional AI tweak (e.g. Make it shorter, focus on chat support)" />
+                <button id="btn-ai-tweak" class="btn-secondary" type="button" style="white-space:nowrap;">Polish with AI</button>
+              </div>
+
+              <!-- Toggle Manual Editor -->
+              <div class="builder-action-row">
+                <button id="btn-toggle-manual-edit" class="btn-secondary" type="button">Edit Text Manually</button>
+                <button id="btn-save-draft-right" class="btn-secondary" type="button">Save for Later</button>
+              </div>
+
+              <!-- Manual Editor Panel -->
+              <div id="manual-editor-box" class="manual-editor-box hidden">
+                <div class="field-group">
+                  <label for="ed-headline">Professional Headline</label>
+                  <input id="ed-headline" type="text" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-summary">Professional Summary</label>
+                  <textarea id="ed-summary" rows="3"></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="ed-skills">Core Skills (comma-separated)</label>
+                  <input id="ed-skills" type="text" />
+                </div>
+                <div class="field-group">
+                  <label for="ed-experience">Experience (Edit roles &amp; bullets freely — separate blocks with a blank line)</label>
+                  <textarea id="ed-experience" rows="7"></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="ed-education">Education (one per line)</label>
+                  <textarea id="ed-education" rows="2"></textarea>
+                </div>
+                <div class="field-group">
+                  <label for="ed-cover-letter">Tailored Cover Letter</label>
+                  <textarea id="ed-cover-letter" rows="5"></textarea>
+                </div>
+              </div>
+
+              <!-- Unlock & Download CTA -->
+              <button id="btn-unlock-download" class="twinkle-btn" type="button" style="width:100%; justify-content:center; padding:13px 18px; font-size:0.95rem;">
+                Yes, I'm Happy — Claim Free Resume &amp; Download PDF
+              </button>
+
+              <div id="unlocked-actions-row" class="builder-action-row hidden">
+                <button id="btn-redownload-pdf" class="btn-primary" type="button">Download Clean PDF</button>
+                <button id="btn-copy-cover-letter" class="btn-secondary" type="button">Copy Cover Letter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLEXIBLE PLATFORMS VIEW -->
     <section id="platforms-view" class="hidden">
       <div id="platforms-grid" class="grid"></div>
     </section>
   </div>
 
+  <!-- JOB DETAIL MODAL -->
+  <div id="job-modal-backdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+      <div class="modal-header">
+        <h3 id="job-modal-title">Job Details</h3>
+        <button id="job-modal-close" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="job-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="job-modal-build-btn" class="btn-primary" type="button">Build Tailored Resume</button>
+        <a id="job-modal-apply-btn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Apply on Company Site</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALLET TOP-UP MODAL (NO-BONUS PACKAGES) -->
+  <div id="wallet-modal-backdrop" class="modal-backdrop">
+    <div class="modal-card" style="max-width:460px;" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Mommy Tokens Wallet</h3>
+        <button id="wallet-modal-close" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center;">
+          <div style="font-size:2rem; font-weight:800; color:var(--accent-deep); display:inline-flex; align-items:center; gap:8px;">
+            <img src="Mtoken.PNG" style="width:30px; height:30px;" alt="Token" />
+            <span id="wallet-modal-balance">0</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+            Your first resume is free. Every additional tailored resume + cover letter kit is 10 tokens.
+          </p>
+        </div>
+
+        <div class="wallet-grid">
+          <div class="wallet-pkg" data-pkg="50">
+            <strong>50 Tokens</strong>
+            <span>$4.99</span>
+          </div>
+          <div class="wallet-pkg" data-pkg="100">
+            <strong>100 Tokens</strong>
+            <span>$9.99</span>
+          </div>
+          <div class="wallet-pkg" data-pkg="200">
+            <strong>200 Tokens</strong>
+            <span>$19.99</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore,
       collection,
+      doc,
       query,
-      where,
       orderBy,
       limit,
-      startAfter,
-      getDocs
+      getDocs,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQLpT8HHjE_wcjo7psPvT0igkew6iMqgw",
+      authDomain: "mommychat-b6e3c.firebaseapp.com",
+      projectId: "mommychat-b6e3c",
+      storageBucket: "mommychat-b6e3c.firebasestorage.app",
+      messagingSenderId: "355234858731",
+      appId: "1:355234858731:web:9d730c1154d10102d6a0ae"
+    };
 
+    // Verify this matches your deployed buildmommyresume Cloud Run URL from Step 3
+    const RESUME_API_URL = "https://buildmommyresume-355234858731.us-central1.run.app";
 
+    // Paste your live Stripe Payment Links here (matching profile.html)
+    const STRIPE_TOKEN_LINKS = {
+      50: "",
+      100: "",
+      200: ""
+    };
 
-
-
-
-    
-    // Firebase Initialization
-      const firebaseConfig = {
-        apiKey: "AIzaSyAQLpT8HHjE_wcjo7psPvT0igkew6iMqgw",
-        authDomain: "mommychat-b6e3c.firebaseapp.com",
-        projectId: "mommychat-b6e3c",
-        storageBucket: "mommychat-b6e3c.firebasestorage.app",
-        messagingSenderId: "355234858731",
-        appId: "1:355234858731:web:9d730c1154d10102d6a0ae",
-      };
-    
-    
-    
-    
+    const REPEAT_RESUME_COST = 10;
+    const MAX_AI_PASSES = 3;
+    const PAGE_SIZE = 24;
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const PAGE_SIZE = 24;
-    let lastVisibleDoc = null;
-    let isLoading = false;
-
     const SMART_BOARDS = [
-      {
-        name: "Indeed",
-        buildUrl: (q) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}&l=Remote&sc=0kf%3Aattr(DSQF7)%3B`
-      },
-      {
-        name: "LinkedIn",
-        buildUrl: (q) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&f_WT=2`
-      },
-      {
-        name: "Amazon",
-        buildUrl: (q) => `https://www.amazon.jobs/en/search?base_query=${encodeURIComponent(q)}&loc_query=Remote`
-      },
-      {
-        name: "Chewy",
-        buildUrl: (q) => `https://careers.chewy.com/us/en/search-results?keywords=${encodeURIComponent(q + " remote")}`
-      },
-      {
-        name: "Apple",
-        buildUrl: (q) => `https://jobs.apple.com/en-us/search?search=${encodeURIComponent(q + " home")}`
-      },
-      {
-        name: "LiveWorld",
-        buildUrl: () => "https://www.liveworld.com/careers"
-      }
+      { name: "Indeed", buildUrl: (q) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}&l=Remote&sc=0kf%3Aattr(DSQF7)%3B` },
+      { name: "LinkedIn", buildUrl: (q) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&f_WT=2` },
+      { name: "Amazon", buildUrl: (q) => `https://www.amazon.jobs/en/search?base_query=${encodeURIComponent(q)}&loc_query=Remote` },
+      { name: "Chewy", buildUrl: (q) => `https://careers.chewy.com/us/en/search-results?keywords=${encodeURIComponent(q + " remote")}` },
+      { name: "Apple", buildUrl: (q) => `https://jobs.apple.com/en-us/search?search=${encodeURIComponent(q + " home")}` },
+      { name: "LiveWorld", buildUrl: () => "https://www.liveworld.com/careers" }
     ];
 
     const ALWAYS_OPEN_PLATFORMS = [
@@ -638,32 +1725,114 @@
       { name: "TranscribeMe", category: "Transcription", desc: "Short audio clip transcription with no minimum weekly hours.", url: "https://www.transcribeme.com/jobs" }
     ];
 
+    const MOM_BASELINE_SKILLS = [
+      {
+        id: "scheduling",
+        title: "Juggling school runs, appointments & daily routines",
+        corporate: "Time Management & Multi-Priority Scheduling (coordinating overlapping daily schedules, deadlines, and appointments)"
+      },
+      {
+        id: "budgeting",
+        title: "Managing household bills, groceries & family budgets",
+        corporate: "Budget Administration & Cost Tracking (managing recurring expenses, comparing vendors, and keeping monthly spending on target)"
+      },
+      {
+        id: "communication",
+        title: "Calming tough moments & communicating with teachers/doctors",
+        corporate: "Conflict Resolution, Active Listening & Client Communication (de-escalating high-stress situations and advocating clearly)"
+      },
+      {
+        id: "operations",
+        title: "Meal planning, household supplies & family calendars",
+        corporate: "Operations Coordination & Inventory Planning (maintaining household supply levels, logistics, and organized schedules)"
+      },
+      {
+        id: "adaptability",
+        title: "Handling sick days, emergencies & last-minute changes",
+        corporate: "Adaptability, Problem Solving & Composure Under Pressure (pivoting plans quickly while maintaining reliability)"
+      },
+      {
+        id: "records",
+        title: "Managing school portals, forms, emails & online orders",
+        corporate: "Digital Literacy, Data Entry & Accurate Record-Keeping (maintaining documentation, digital calendars, and timely correspondence)"
+      }
+    ];
+
+    const TECH_TOOLS = [
+      "Google Docs & Gmail",
+      "Microsoft Word & Excel",
+      "Fast Accurate Typing",
+      "Smartphone & Web Apps",
+      "Customer Chat & Email",
+      "Calendar & Scheduling Tools",
+      "Data Entry & Spreadsheets",
+      "Social Media & Canva"
+    ];
+
+    // State
+    let allJobs = [];
+    let filteredJobs = [];
+    let visibleCount = PAGE_SIZE;
+    let savedJobIds = new Set(JSON.parse(localStorage.getItem("mj_saved_jobs") || "[]"));
+    const activeFilters = {
+      nonPhone: false,
+      flexible: false,
+      equipment: false,
+      zeroExp: false,
+      includeExperienced: false,
+      savedOnly: false
+    };
+
+    let currentUser = null;
+    let currentUserDoc = null;
+    let userProfileUnsub = null;
+    let selectedJobForModal = null;
+    let attachedTargetJob = null;
+    let uploadedFilePayload = null;
+    let currentDraftResume = null;
+    let isDraftUnlocked = false;
+    let currentPassesRemaining = MAX_AI_PASSES;
+    const selectedTech = new Set(["Google Docs & Gmail", "Smartphone & Web Apps"]);
+
+    // Elements
     const jobsGrid = document.getElementById("jobs-grid");
     const emptyState = document.getElementById("empty-state");
     const loadingState = document.getElementById("loading-state");
     const loadMoreBtn = document.getElementById("load-more-btn");
-    const filterForm = document.getElementById("filter-form");
+    const resultsCountText = document.getElementById("results-count-text");
+    const resetFiltersBtn = document.getElementById("reset-filters-btn");
     const keywordInput = document.getElementById("keyword-input");
-    const sourceSelect = document.getElementById("source-select");
-    const nonPhoneToggle = document.getElementById("non-phone-toggle");
+    const categorySelect = document.getElementById("category-select");
+    const paySelect = document.getElementById("pay-select");
+    const sortSelect = document.getElementById("sort-select");
     const smartLinksBar = document.getElementById("smart-links-bar");
+
     const tabFeed = document.getElementById("tab-feed");
+    const tabResume = document.getElementById("tab-resume");
     const tabPlatforms = document.getElementById("tab-platforms");
     const feedView = document.getElementById("feed-view");
+    const resumeView = document.getElementById("resume-view");
     const platformsView = document.getElementById("platforms-view");
-    const platformsGrid = document.getElementById("platforms-grid");
 
-    function showToast(message, isError = false) {
+    const headerClaimBtn = document.getElementById("header-claim-btn");
+    const headerClaimText = document.getElementById("header-claim-text");
+    const resumeTabBadge = document.getElementById("resume-tab-badge");
+    const walletPillBtn = document.getElementById("wallet-pill-btn");
+    const headerTokenCount = document.getElementById("header-token-count");
+    const headerAuthLink = document.getElementById("header-auth-link");
+    const headerMommychatLink = document.getElementById("header-mommychat-link");
+
+    function showToast(message, type = "") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      toast.className = `toast${isError ? " error" : ""}`;
+      toast.className = `toast${type ? " " + type : ""}`;
       toast.textContent = message;
       container.appendChild(toast);
       requestAnimationFrame(() => toast.classList.add("show"));
       setTimeout(() => {
         toast.classList.remove("show");
         setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      }, 3800);
     }
 
     function escapeHtml(str) {
@@ -689,9 +1858,115 @@
       return `${Math.floor(diffHours / 24)}d ago`;
     }
 
+    function switchTab(target) {
+      const map = { feed: [tabFeed, feedView], resume: [tabResume, resumeView], platforms: [tabPlatforms, platformsView] };
+      Object.keys(map).forEach((key) => {
+        const isActive = key === target;
+        map[key][0].classList.toggle("active", isActive);
+        map[key][0].setAttribute("aria-selected", String(isActive));
+        map[key][1].classList.toggle("hidden", !isActive);
+      });
+    }
+
+    tabFeed.addEventListener("click", () => switchTab("feed"));
+    tabResume.addEventListener("click", () => switchTab("resume"));
+    tabPlatforms.addEventListener("click", () => switchTab("platforms"));
+    headerClaimBtn.addEventListener("click", () => switchTab("resume"));
+
+    // --- Auth & Token Parity ---
+    function syncUserUi() {
+      const isSignedIn = Boolean(currentUser);
+      const freeClaimed = Boolean(currentUserDoc && currentUserDoc.freeResumeClaimed === true);
+      const tokens = currentUserDoc ? Number(currentUserDoc.tokens || 0) : 0;
+
+      headerAuthLink.classList.toggle("hidden", isSignedIn);
+      headerMommychatLink.classList.toggle("hidden", !isSignedIn);
+      walletPillBtn.classList.toggle("hidden", !isSignedIn);
+      headerTokenCount.textContent = tokens;
+      document.getElementById("wallet-modal-balance").textContent = tokens;
+
+      document.getElementById("resume-auth-gate").classList.toggle("hidden", isSignedIn);
+      document.getElementById("resume-studio-wrap").classList.toggle("hidden", !isSignedIn);
+
+      if (!isSignedIn || !freeClaimed) {
+        headerClaimBtn.classList.remove("claimed");
+        headerClaimText.textContent = "Claim Free Resume";
+        resumeTabBadge.textContent = "1 Free";
+        document.getElementById("resume-banner-title").textContent = "Claim Your 1 Free Tailored Resume";
+        document.getElementById("resume-banner-sub").textContent = "Build, edit, and save for later. Your free claim is only marked used when you click Yes, I'm Happy — Download PDF.";
+        document.getElementById("btn-resume-topup").classList.add("hidden");
+      } else {
+        headerClaimBtn.classList.add("claimed");
+        headerClaimText.textContent = `New Resume (${REPEAT_RESUME_COST} Tokens)`;
+        resumeTabBadge.textContent = `${REPEAT_RESUME_COST} Tokens`;
+        document.getElementById("resume-banner-title").textContent = `Custom Resume Builder (${REPEAT_RESUME_COST} Tokens to Unlock PDF)`;
+        document.getElementById("resume-banner-sub").textContent = `Current balance: ${tokens} tokens. Create & edit until satisfied—10 tokens are deducted only when you download.`;
+        document.getElementById("btn-resume-topup").classList.toggle("hidden", tokens >= REPEAT_RESUME_COST);
+      }
+
+      updateUnlockButtonState();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (userProfileUnsub) {
+        userProfileUnsub();
+        userProfileUnsub = null;
+      }
+      if (!user) {
+        currentUserDoc = null;
+        syncUserUi();
+        return;
+      }
+
+      userProfileUnsub = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        currentUserDoc = snap.exists() ? snap.data() : { tokens: 0 };
+        const nameEl = document.getElementById("rb-name");
+        const emailEl = document.getElementById("rb-email");
+        if (nameEl && !nameEl.value) nameEl.value = currentUserDoc.displayName || user.displayName || "";
+        if (emailEl && !emailEl.value) emailEl.value = currentUserDoc.email || user.email || "";
+        syncUserUi();
+      });
+
+      await loadSavedDraft();
+    });
+
+    // --- Wallet Modal ---
+    const walletModalBackdrop = document.getElementById("wallet-modal-backdrop");
+    function openWalletModal() {
+      walletModalBackdrop.classList.add("active");
+    }
+    function closeWalletModal() {
+      walletModalBackdrop.classList.remove("active");
+    }
+    walletPillBtn.addEventListener("click", openWalletModal);
+    document.getElementById("btn-resume-topup").addEventListener("click", openWalletModal);
+    document.getElementById("wallet-modal-close").addEventListener("click", closeWalletModal);
+    walletModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === walletModalBackdrop) closeWalletModal();
+    });
+
+    document.querySelectorAll(".wallet-pkg").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (!currentUser) {
+          window.location.href = "home.html?returnTo=mommyjobs.html";
+          return;
+        }
+        const pkg = el.getAttribute("data-pkg");
+        const link = STRIPE_TOKEN_LINKS[pkg];
+        if (!link) {
+          showToast("Live Stripe checkout link not configured yet. Add your Stripe Payment Link in mommyjobs.html.", true);
+          return;
+        }
+        const sep = link.includes("?") ? "&" : "?";
+        window.open(`${link}${sep}client_reference_id=${encodeURIComponent(currentUser.uid)}`, "_blank", "noopener,noreferrer");
+      });
+    });
+
+    // --- Smart Links & Platforms ---
     function renderSmartLinks() {
       const rawKeyword = keywordInput.value.trim();
-      const nonPhonePart = nonPhoneToggle.checked ? " non phone" : "";
+      const nonPhonePart = activeFilters.nonPhone ? " non phone" : "";
       const effectiveQuery = (rawKeyword || "entry level remote") + nonPhonePart;
 
       smartLinksBar.innerHTML = `<span class="smart-bar-label">Quick Search:</span>`;
@@ -713,107 +1988,13 @@
       }
     }
 
-    function renderJobCard(job) {
-      const card = document.createElement("article");
-      card.className = "card";
-      const nonPhoneBadge = job.isNonPhone ? `<span class="badge non-phone">Non-Phone</span>` : "";
-
-      card.innerHTML = `
-        <div class="card-header">
-          <div class="badges">
-            <span class="badge">${escapeHtml(job.source)}</span>
-            ${nonPhoneBadge}
-          </div>
-          <h2>${escapeHtml(job.title)}</h2>
-          <div class="meta">
-            <span>${escapeHtml(job.company)}</span>
-            <span>&bull;</span>
-            <span>${escapeHtml(job.location || "Remote")}</span>
-          </div>
-          <p class="snippet">${escapeHtml(job.snippet)}</p>
-        </div>
-        <div class="card-footer">
-          <span class="meta">${formatRelativeDate(job.postedAt)}</span>
-          <a class="apply-link" href="${safeHref(job.applyUrl)}" target="_blank" rel="noopener noreferrer">
-            Apply
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </a>
-        </div>
-      `;
-      return card;
-    }
-
-    async function fetchJobs(reset = true) {
-      if (isLoading) return;
-      isLoading = true;
-
-      if (reset) {
-        lastVisibleDoc = null;
-        jobsGrid.innerHTML = "";
-        emptyState.classList.add("hidden");
-        loadMoreBtn.classList.add("hidden");
-        loadingState.classList.remove("hidden");
-      }
-
-      try {
-        const constraints = [];
-        const rawKeyword = keywordInput.value.trim().toLowerCase();
-        const primaryToken = rawKeyword.match(/[a-z0-9]{2,}/)?.[0] || "";
-        const selectedSource = sourceSelect.value;
-        const nonPhoneOnly = nonPhoneToggle.checked;
-
-        if (primaryToken) {
-          constraints.push(where("searchTokens", "array-contains", primaryToken));
-        }
-        if (selectedSource !== "ALL") {
-          constraints.push(where("source", "==", selectedSource));
-        }
-        if (nonPhoneOnly) {
-          constraints.push(where("isNonPhone", "==", true));
-        }
-
-        constraints.push(orderBy("postedAt", "desc"));
-        if (!reset && lastVisibleDoc) {
-          constraints.push(startAfter(lastVisibleDoc));
-        }
-        constraints.push(limit(PAGE_SIZE));
-
-        const snap = await getDocs(query(collection(db, "jobs"), ...constraints));
-        loadingState.classList.add("hidden");
-
-        if (snap.empty && reset) {
-          emptyState.classList.remove("hidden");
-          return;
-        }
-
-        snap.forEach((doc) => {
-          jobsGrid.appendChild(renderJobCard(doc.data()));
-        });
-
-        lastVisibleDoc = snap.docs[snap.docs.length - 1] || null;
-        if (snap.docs.length === PAGE_SIZE) {
-          loadMoreBtn.classList.remove("hidden");
-        } else {
-          loadMoreBtn.classList.add("hidden");
-        }
-      } catch (err) {
-        loadingState.classList.add("hidden");
-        console.error(err);
-        showToast("Could not load live jobs. Check your Firebase config and Firestore rules.", true);
-      } finally {
-        isLoading = false;
-      }
-    }
-
     function renderPlatforms() {
+      const platformsGrid = document.getElementById("platforms-grid");
       platformsGrid.innerHTML = "";
       for (const p of ALWAYS_OPEN_PLATFORMS) {
         const card = document.createElement("article");
         card.className = "card";
+        card.style.cursor = "default";
         card.innerHTML = `
           <div class="card-header">
             <div class="badges"><span class="badge">${escapeHtml(p.category)}</span></div>
@@ -836,41 +2017,967 @@
       }
     }
 
-    filterForm.addEventListener("submit", (e) => {
-      e.preventDefault();
+    // --- Live Jobs (Single Query + Instant Client-Side Filtering) ---
+    async function loadAllJobs() {
+      loadingState.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      try {
+        const snap = await getDocs(query(collection(db, "jobs"), orderBy("postedAt", "desc"), limit(220)));
+        allJobs = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          if (data.scamWarning === true) return;
+          allJobs.push({ id: d.id, ...data });
+        });
+        loadingState.classList.add("hidden");
+        applyFiltersAndRender(true);
+      } catch (err) {
+        loadingState.classList.add("hidden");
+        console.error(err);
+        showToast("Could not load live jobs. Check your connection and Firestore rules.", "error");
+      }
+    }
+
+    function isJobBeginner(job) {
+      if (typeof job.isBeginnerFriendly === "boolean") return job.isBeginnerFriendly;
+      if (job.experienceLevel) return job.experienceLevel !== "Experienced";
+      return true;
+    }
+
+    function applyFiltersAndRender(resetPage = true) {
+      if (resetPage) visibleCount = PAGE_SIZE;
+
+      const kw = keywordInput.value.trim().toLowerCase();
+      const cat = categorySelect.value;
+      const payFilter = paySelect.value;
+      const sortMode = sortSelect.value;
+
+      const hasAnyCustomFilter = Boolean(
+        kw || cat !== "ALL" || payFilter !== "ALL" ||
+        activeFilters.nonPhone || activeFilters.flexible || activeFilters.equipment ||
+        activeFilters.zeroExp || activeFilters.includeExperienced || activeFilters.savedOnly
+      );
+      resetFiltersBtn.classList.toggle("hidden", !hasAnyCustomFilter);
+
+      filteredJobs = allJobs.filter((job) => {
+        if (!activeFilters.includeExperienced && !isJobBeginner(job)) return false;
+        if (activeFilters.zeroExp && job.experienceLevel !== "Zero Experience") return false;
+        if (activeFilters.nonPhone && !job.isNonPhone && job.phoneStatus !== "Non-Phone") return false;
+        if (activeFilters.flexible && !/part|flex|contract/i.test(job.scheduleType || "")) return false;
+        if (activeFilters.equipment && !(Array.isArray(job.perks) && job.perks.includes("Equipment Provided"))) return false;
+        if (activeFilters.savedOnly && !savedJobIds.has(job.id)) return false;
+        if (cat !== "ALL" && (job.category || "Other") !== cat) return false;
+
+        if (payFilter === "LISTED" && !job.payListed && !(job.payHourlyMin > 0)) return false;
+        if (payFilter === "15" && (Number(job.payHourlyMin) || 0) < 15) return false;
+        if (payFilter === "18" && (Number(job.payHourlyMin) || 0) < 18) return false;
+        if (payFilter === "20" && (Number(job.payHourlyMin) || 0) < 20) return false;
+
+        if (kw) {
+          const hay = `${job.title || ""} ${job.company || ""} ${job.summary || job.snippet || ""} ${job.category || ""} ${(job.perks || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      filteredJobs.sort((a, b) => {
+        if (sortMode === "pay") {
+          return (Number(b.payHourlyMin) || 0) - (Number(a.payHourlyMin) || 0);
+        }
+        if (sortMode === "beginner") {
+          const score = (j) => (j.experienceLevel === "Zero Experience" ? 3 : (isJobBeginner(j) ? 2 : 1)) + (j.isNonPhone ? 0.5 : 0) + (j.payListed ? 0.3 : 0);
+          return score(b) - score(a);
+        }
+        const tA = a.postedAt && a.postedAt.toMillis ? a.postedAt.toMillis() : 0;
+        const tB = b.postedAt && b.postedAt.toMillis ? b.postedAt.toMillis() : 0;
+        return tB - tA;
+      });
+
+      const hiddenAdvCount = !activeFilters.includeExperienced
+        ? allJobs.filter((j) => !isJobBeginner(j)).length
+        : 0;
+
+      resultsCountText.textContent = `${filteredJobs.length} remote ${filteredJobs.length === 1 ? "job" : "jobs"} shown` +
+        (hiddenAdvCount > 0 ? ` (${hiddenAdvCount} experienced roles hidden by default)` : "");
+
+      jobsGrid.innerHTML = "";
+      if (filteredJobs.length === 0) {
+        emptyState.classList.remove("hidden");
+        loadMoreBtn.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      const slice = filteredJobs.slice(0, visibleCount);
+      slice.forEach((job) => jobsGrid.appendChild(renderJobCard(job)));
+      loadMoreBtn.classList.toggle("hidden", filteredJobs.length <= visibleCount);
+    }
+
+    function toggleSaveJob(jobId, btnEl) {
+      if (savedJobIds.has(jobId)) {
+        savedJobIds.delete(jobId);
+        btnEl.classList.remove("saved");
+      } else {
+        savedJobIds.add(jobId);
+        btnEl.classList.add("saved");
+        showToast("Job saved for later", "success");
+      }
+      localStorage.setItem("mj_saved_jobs", JSON.stringify(Array.from(savedJobIds)));
+      if (activeFilters.savedOnly) applyFiltersAndRender(false);
+    }
+
+    function renderJobCard(job) {
+      const card = document.createElement("article");
+      card.className = "card";
+      const isSaved = savedJobIds.has(job.id);
+      const payText = job.payDisplay || "Pay Not Listed";
+      const payClass = job.payListed || (job.payHourlyMin > 0) ? "pay" : "pay-muted";
+      const expBadge = job.experienceLevel ? `<span class="badge beginner">${escapeHtml(job.experienceLevel)}</span>` : "";
+      const nonPhoneBadge = (job.isNonPhone || job.phoneStatus === "Non-Phone") ? `<span class="badge non-phone">Non-Phone</span>` : "";
+      const equipBadge = Array.isArray(job.perks) && job.perks.includes("Equipment Provided") ? `<span class="badge perk">Equipment Provided</span>` : "";
+      const descText = job.summary || job.snippet || "";
+
+      card.innerHTML = `
+        <div>
+          <div class="card-top-row">
+            <div class="badges">
+              <span class="badge ${payClass}">${escapeHtml(payText)}</span>
+              ${expBadge}
+              ${nonPhoneBadge}
+              ${equipBadge}
+            </div>
+            <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" aria-label="Save job">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>${escapeHtml(job.title)}</h2>
+          <div class="meta">
+            <span>${escapeHtml(job.company)}</span>
+            <span>&bull;</span>
+            <span>${escapeHtml(job.location || "Remote")}</span>
+            ${job.scheduleType ? `<span>&bull;</span><span>${escapeHtml(job.scheduleType)}</span>` : ""}
+          </div>
+          <p class="snippet" style="margin-top:8px;">${escapeHtml(descText)}</p>
+        </div>
+        <div class="card-footer">
+          <span class="meta">${formatRelativeDate(job.postedAt)} &bull; ${escapeHtml(job.source)}</span>
+          <div class="card-footer-actions">
+            <button type="button" class="apply-link outline js-tailor-btn">Tailor Resume</button>
+            <a class="apply-link" href="${safeHref(job.applyUrl)}" target="_blank" rel="noopener noreferrer">Apply</a>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a") || e.target.closest("button")) return;
+        openJobModal(job);
+      });
+
+      const bmBtn = card.querySelector(".bookmark-btn");
+      bmBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSaveJob(job.id, bmBtn);
+        bmBtn.querySelector("svg").setAttribute("fill", savedJobIds.has(job.id) ? "currentColor" : "none");
+      });
+
+      card.querySelector(".js-tailor-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        attachJobToResumeBuilder(job);
+      });
+
+      return card;
+    }
+
+    // --- Job Detail Modal ---
+    const jobModalBackdrop = document.getElementById("job-modal-backdrop");
+    function openJobModal(job) {
+      selectedJobForModal = job;
+      document.getElementById("job-modal-title").textContent = job.title || "Job Details";
+      document.getElementById("job-modal-apply-btn").href = safeHref(job.applyUrl);
+
+      const perksHtml = Array.isArray(job.perks) && job.perks.length
+        ? job.perks.map((p) => `<span class="badge perk">${escapeHtml(p)}</span>`).join("")
+        : "";
+
+      const dutiesHtml = Array.isArray(job.whatYouDo) && job.whatYouDo.length
+        ? `<div><div class="detail-section-title">What You'll Actually Do</div><ul class="detail-list">${job.whatYouDo.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul></div>`
+        : "";
+
+      const reqHtml = Array.isArray(job.requirements) && job.requirements.length
+        ? `<div><div class="detail-section-title">Minimum Requirements</div><ul class="detail-list">${job.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul></div>`
+        : "";
+
+      document.getElementById("job-modal-body").innerHTML = `
+        <div class="badges">
+          <span class="badge ${job.payListed ? "pay" : "pay-muted"}">${escapeHtml(job.payDisplay || "Pay Not Listed")}</span>
+          <span class="badge beginner">${escapeHtml(job.experienceLevel || "Entry-Level")}</span>
+          <span class="badge non-phone">${escapeHtml(job.phoneStatus || (job.isNonPhone ? "Non-Phone" : "Standard"))}</span>
+          ${job.scheduleType ? `<span class="badge">${escapeHtml(job.scheduleType)}</span>` : ""}
+          ${perksHtml}
+        </div>
+        <div class="meta">
+          <strong>${escapeHtml(job.company)}</strong>
+          <span>&bull;</span>
+          <span>${escapeHtml(job.location || "Remote")}</span>
+          <span>&bull;</span>
+          <span>${escapeHtml(job.source)}</span>
+        </div>
+        <div>
+          <div class="detail-section-title">Overview</div>
+          <p style="font-size:0.92rem; color:#374151;">${escapeHtml(job.summary || job.snippet || "")}</p>
+        </div>
+        ${dutiesHtml}
+        ${reqHtml}
+      `;
+
+      jobModalBackdrop.classList.add("active");
+    }
+
+    function closeJobModal() {
+      jobModalBackdrop.classList.remove("active");
+    }
+
+    document.getElementById("job-modal-close").addEventListener("click", closeJobModal);
+    jobModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === jobModalBackdrop) closeJobModal();
+    });
+    document.getElementById("job-modal-build-btn").addEventListener("click", () => {
+      if (selectedJobForModal) {
+        closeJobModal();
+        attachJobToResumeBuilder(selectedJobForModal);
+      }
+    });
+
+    // Filter listeners
+    keywordInput.addEventListener("input", () => {
       renderSmartLinks();
-      fetchJobs(true);
+      applyFiltersAndRender(true);
+    });
+    categorySelect.addEventListener("change", () => applyFiltersAndRender(true));
+    paySelect.addEventListener("change", () => applyFiltersAndRender(true));
+    sortSelect.addEventListener("change", () => applyFiltersAndRender(true));
+    loadMoreBtn.addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      applyFiltersAndRender(false);
     });
 
-    keywordInput.addEventListener("input", renderSmartLinks);
-    sourceSelect.addEventListener("change", () => fetchJobs(true));
-    nonPhoneToggle.addEventListener("change", () => {
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const key = pill.getAttribute("data-filter");
+        activeFilters[key] = !activeFilters[key];
+        pill.classList.toggle("active", activeFilters[key]);
+        renderSmartLinks();
+        applyFiltersAndRender(true);
+      });
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      keywordInput.value = "";
+      categorySelect.value = "ALL";
+      paySelect.value = "ALL";
+      sortSelect.value = "newest";
+      Object.keys(activeFilters).forEach((k) => { activeFilters[k] = false; });
+      document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
       renderSmartLinks();
-      fetchJobs(true);
-    });
-    loadMoreBtn.addEventListener("click", () => fetchJobs(false));
-
-    tabFeed.addEventListener("click", () => {
-      tabFeed.classList.add("active");
-      tabFeed.setAttribute("aria-selected", "true");
-      tabPlatforms.classList.remove("active");
-      tabPlatforms.setAttribute("aria-selected", "false");
-      feedView.classList.remove("hidden");
-      platformsView.classList.add("hidden");
+      applyFiltersAndRender(true);
     });
 
-    tabPlatforms.addEventListener("click", () => {
-      tabPlatforms.classList.add("active");
-      tabPlatforms.setAttribute("aria-selected", "true");
-      tabFeed.classList.remove("active");
-      tabFeed.setAttribute("aria-selected", "false");
-      platformsView.classList.remove("hidden");
-      feedView.classList.add("hidden");
+    // --- Resume Builder Setup ---
+    function initMomBaselineChecklist() {
+      const container = document.getElementById("mom-skills-grid");
+      container.innerHTML = MOM_BASELINE_SKILLS.map((s) => `
+        <label class="mom-skill-card">
+          <input type="checkbox" class="js-mom-skill" value="${escapeHtml(s.corporate)}" data-id="${s.id}" checked />
+          <div>
+            <span class="mom-skill-title">${escapeHtml(s.title)}</span>
+            <span class="mom-skill-sub">Translates to: ${escapeHtml(s.corporate.split(" (")[0])}</span>
+          </div>
+        </label>
+      `).join("");
+
+      const techWrap = document.getElementById("tech-chips-wrap");
+      techWrap.innerHTML = TECH_TOOLS.map((tool) => `
+        <button type="button" class="tech-chip ${selectedTech.has(tool) ? "active" : ""}" data-tool="${escapeHtml(tool)}">${escapeHtml(tool)}</button>
+      `).join("");
+
+      techWrap.querySelectorAll(".tech-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tool = btn.getAttribute("data-tool");
+          if (selectedTech.has(tool)) {
+            selectedTech.delete(tool);
+            btn.classList.remove("active");
+          } else {
+            selectedTech.add(tool);
+            btn.classList.add("active");
+          }
+        });
+      });
+    }
+
+    document.getElementById("rb-caregiver-toggle").addEventListener("change", (e) => {
+      document.getElementById("rb-caregiver-years-wrap").classList.toggle("hidden", !e.target.checked);
     });
 
+    function attachJobToResumeBuilder(job) {
+      attachedTargetJob = job;
+      document.getElementById("rb-target-title").value = job.title || "";
+      document.getElementById("rb-target-company").value = job.company || "";
+      const combinedDetails = [
+        job.summary || job.snippet || "",
+        Array.isArray(job.whatYouDo) && job.whatYouDo.length ? "Duties: " + job.whatYouDo.join("; ") : "",
+        Array.isArray(job.requirements) && job.requirements.length ? "Requirements: " + job.requirements.join("; ") : ""
+      ].filter(Boolean).join("\n");
+      document.getElementById("rb-target-details").value = combinedDetails;
+
+      document.getElementById("target-job-label").textContent = job.title || "";
+      document.getElementById("target-job-company").textContent = `${job.company || ""} • ${job.payDisplay || "Remote"}`;
+      document.getElementById("target-job-chip").classList.remove("hidden");
+
+      switchTab("resume");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Job attached to Resume Builder", "success");
+    }
+
+    document.getElementById("clear-target-job-btn").addEventListener("click", () => {
+      attachedTargetJob = null;
+      document.getElementById("target-job-chip").classList.add("hidden");
+      document.getElementById("rb-target-title").value = "";
+      document.getElementById("rb-target-company").value = "";
+      document.getElementById("rb-target-details").value = "";
+    });
+
+    // File Upload (In-Memory Only)
+    document.getElementById("rb-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        uploadedFilePayload = null;
+        return;
+      }
+      if (file.size > 4 * 1024 * 1024) {
+        showToast("File must be under 4 MB.", "error");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const resultStr = String(reader.result || "");
+        const base64 = resultStr.includes(",") ? resultStr.split(",")[1] : resultStr;
+        uploadedFilePayload = {
+          fileBase64: base64,
+          fileMimeType: file.type || "application/pdf",
+          fileName: file.name
+        };
+        document.getElementById("rb-file-label").textContent = `Attached: ${file.name} (ready for AI)`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function collectBuilderInputs() {
+      const momSkills = Array.from(document.querySelectorAll(".js-mom-skill:checked")).map((el) => el.value);
+      return {
+        contact: {
+          fullName: document.getElementById("rb-name").value.trim(),
+          email: document.getElementById("rb-email").value.trim(),
+          phone: document.getElementById("rb-phone").value.trim(),
+          location: document.getElementById("rb-location").value.trim()
+        },
+        targetJob: {
+          title: document.getElementById("rb-target-title").value.trim(),
+          company: document.getElementById("rb-target-company").value.trim(),
+          details: document.getElementById("rb-target-details").value.trim()
+        },
+        momSkills,
+        techSkills: Array.from(selectedTech),
+        includeCaregiverRole: document.getElementById("rb-caregiver-toggle").checked,
+        caregiverYears: document.getElementById("rb-caregiver-years").value.trim(),
+        backgroundText: document.getElementById("rb-background").value.trim()
+      };
+    }
+
+    // --- Save for Later & Load Draft ---
+    async function saveDraftToFirestore(silent = false) {
+      if (!currentUser) return;
+      const inputs = collectBuilderInputs();
+      try {
+        await setDoc(doc(db, "users", currentUser.uid, "resumeDrafts", "current"), {
+          ...inputs,
+          resume: currentDraftResume || null,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        if (!silent) showToast("Progress saved! You can come back anytime.", "success");
+      } catch (err) {
+        console.error("Save draft error:", err);
+        if (!silent) showToast("Could not save draft. Please try again.", "error");
+      }
+    }
+
+    document.getElementById("btn-save-draft").addEventListener("click", () => saveDraftToFirestore(false));
+    document.getElementById("btn-save-draft-right").addEventListener("click", () => saveDraftToFirestore(false));
+
+    async function loadSavedDraft() {
+      if (!currentUser) return;
+      try {
+        const snap = await getDoc(doc(db, "users", currentUser.uid, "resumeDrafts", "current"));
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        if (data.contact) {
+          if (data.contact.fullName) document.getElementById("rb-name").value = data.contact.fullName;
+          if (data.contact.email) document.getElementById("rb-email").value = data.contact.email;
+          if (data.contact.phone) document.getElementById("rb-phone").value = data.contact.phone;
+          if (data.contact.location) document.getElementById("rb-location").value = data.contact.location;
+        }
+        if (data.targetJob) {
+          document.getElementById("rb-target-title").value = data.targetJob.title || "";
+          document.getElementById("rb-target-company").value = data.targetJob.company || "";
+          document.getElementById("rb-target-details").value = data.targetJob.details || "";
+        }
+        if (typeof data.backgroundText === "string") {
+          document.getElementById("rb-background").value = data.backgroundText;
+        }
+        if (typeof data.includeCaregiverRole === "boolean") {
+          document.getElementById("rb-caregiver-toggle").checked = data.includeCaregiverRole;
+          document.getElementById("rb-caregiver-years-wrap").classList.toggle("hidden", !data.includeCaregiverRole);
+        }
+        if (data.caregiverYears) {
+          document.getElementById("rb-caregiver-years").value = data.caregiverYears;
+        }
+        if (Array.isArray(data.momSkills)) {
+          document.querySelectorAll(".js-mom-skill").forEach((cb) => {
+            cb.checked = data.momSkills.includes(cb.value);
+          });
+        }
+        if (Array.isArray(data.techSkills)) {
+          selectedTech.clear();
+          data.techSkills.forEach((t) => selectedTech.add(t));
+          document.querySelectorAll(".tech-chip").forEach((btn) => {
+            btn.classList.toggle("active", selectedTech.has(btn.getAttribute("data-tool")));
+          });
+        }
+        if (data.resume) {
+          currentDraftResume = data.resume;
+          isDraftUnlocked = data.unlocked === true;
+          currentPassesRemaining = isDraftUnlocked ? MAX_AI_PASSES : Math.max(0, MAX_AI_PASSES - (Number(data.aiPassesUsed) || 0));
+          populateManualEditor(currentDraftResume);
+          renderResumePreview();
+        }
+      } catch (err) {
+        console.error("Load draft error:", err);
+      }
+    }
+
+    document.getElementById("btn-start-new-resume").addEventListener("click", () => {
+      currentDraftResume = null;
+      isDraftUnlocked = false;
+      currentPassesRemaining = MAX_AI_PASSES;
+      uploadedFilePayload = null;
+      document.getElementById("rb-file-input").value = "";
+      document.getElementById("rb-file-label").textContent = "Tap to upload PDF, Photo of Resume, or TXT (Max 4 MB)";
+      document.getElementById("preview-empty-box").classList.remove("hidden");
+      document.getElementById("preview-active-wrap").classList.add("hidden");
+      document.getElementById("manual-editor-box").classList.add("hidden");
+      updateUnlockButtonState();
+      showToast("Started a fresh resume workspace.");
+    });
+
+    // --- Preview Rendering & Manual Editor ---
+    function renderResumePreview() {
+      if (!currentDraftResume) return;
+      document.getElementById("preview-empty-box").classList.add("hidden");
+      document.getElementById("preview-active-wrap").classList.remove("hidden");
+
+      const shell = document.getElementById("preview-shell");
+      shell.classList.toggle("locked", !isDraftUnlocked);
+      document.getElementById("print-blocked-notice").classList.toggle("active", !isDraftUnlocked);
+
+      const lockBadge = document.getElementById("preview-lock-badge");
+      lockBadge.textContent = isDraftUnlocked ? "Unlocked & Ready" : "Preview Protected";
+      lockBadge.className = `badge ${isDraftUnlocked ? "pay" : ""}`;
+
+      const contact = collectBuilderInputs().contact;
+      const contactLine = [contact.email, contact.phone, contact.location].filter(Boolean).join("  •  ");
+      const r = currentDraftResume;
+
+      const expHtml = (r.experience || []).map((item) => `
+        <div class="resume-doc-exp-item">
+          <div class="resume-doc-exp-top">
+            <span>${escapeHtml(item.role)}</span>
+            <span style="font-weight:600; color:#6b7280; font-size:0.78rem;">${escapeHtml(item.dates)}</span>
+          </div>
+          <div class="resume-doc-exp-org">${escapeHtml(item.organization)}</div>
+          <ul class="resume-doc-bullets">
+            ${(item.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      const eduHtml = (r.education || []).length
+        ? `<div class="resume-doc-heading">Education</div><ul class="resume-doc-bullets">${r.education.map((ed) => `<li>${escapeHtml(ed)}</li>`).join("")}</ul>`
+        : "";
+
+      const coverHtml = r.coverLetter
+        ? `<div class="cover-letter-box"><div class="resume-doc-heading" style="margin-top:0;">Tailored Cover Letter</div>${escapeHtml(r.coverLetter)}</div>`
+        : "";
+
+      document.getElementById("preview-sheet").innerHTML = `
+        <div class="resume-doc-name">${escapeHtml(contact.fullName || "Your Name")}</div>
+        <div class="resume-doc-headline">${escapeHtml(r.headline)}</div>
+        <div class="resume-doc-contact">${escapeHtml(contactLine || "Add contact details on the left")}</div>
+        <div class="resume-doc-heading">Professional Summary</div>
+        <p>${escapeHtml(r.summary)}</p>
+        <div class="resume-doc-heading">Core Skills</div>
+        <div class="resume-doc-skills">
+          ${(r.coreSkills || []).map((sk) => `<span class="resume-doc-skill">${escapeHtml(sk)}</span>`).join("")}
+        </div>
+        ${expHtml ? `<div class="resume-doc-heading">Experience</div>${expHtml}` : ""}
+        ${eduHtml}
+        ${coverHtml}
+      `;
+
+      updateUnlockButtonState();
+    }
+
+    function serializeExperienceForEditor(expArr) {
+      return (expArr || []).map((e) => {
+        const header = `${e.role || ""} | ${e.organization || ""} | ${e.dates || ""}`;
+        const bullets = (e.bullets || []).map((b) => `- ${b}`).join("\n");
+        return `${header}\n${bullets}`;
+      }).join("\n\n");
+    }
+
+    function parseExperienceFromEditor(rawText) {
+      return String(rawText || "").split(/\n\s*\n/).map((block) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return null;
+        const headParts = lines[0].split("|").map((p) => p.trim());
+        const bullets = lines.slice(1).map((l) => l.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+        return {
+          role: headParts[0] || "",
+          organization: headParts[1] || "",
+          dates: headParts[2] || "",
+          bullets
+        };
+      }).filter(Boolean);
+    }
+
+    function populateManualEditor(r) {
+      document.getElementById("ed-headline").value = r.headline || "";
+      document.getElementById("ed-summary").value = r.summary || "";
+      document.getElementById("ed-skills").value = (r.coreSkills || []).join(", ");
+      document.getElementById("ed-experience").value = serializeExperienceForEditor(r.experience);
+      document.getElementById("ed-education").value = (r.education || []).join("\n");
+      document.getElementById("ed-cover-letter").value = r.coverLetter || "";
+    }
+
+    function syncManualEditsToDraft() {
+      if (!currentDraftResume) return;
+      currentDraftResume = {
+        headline: document.getElementById("ed-headline").value.trim(),
+        summary: document.getElementById("ed-summary").value.trim(),
+        coreSkills: document.getElementById("ed-skills").value.split(",").map((s) => s.trim()).filter(Boolean),
+        experience: parseExperienceFromEditor(document.getElementById("ed-experience").value),
+        education: document.getElementById("ed-education").value.split("\n").map((s) => s.trim()).filter(Boolean),
+        coverLetter: document.getElementById("ed-cover-letter").value.trim()
+      };
+      renderResumePreview();
+    }
+
+    ["ed-headline", "ed-summary", "ed-skills", "ed-experience", "ed-education", "ed-cover-letter", "rb-name", "rb-email", "rb-phone", "rb-location"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        if (currentDraftResume) {
+          if (id.startsWith("ed-")) syncManualEditsToDraft();
+          else renderResumePreview();
+        }
+      });
+    });
+
+    document.getElementById("btn-toggle-manual-edit").addEventListener("click", () => {
+      document.getElementById("manual-editor-box").classList.toggle("hidden");
+    });
+
+    function updateUnlockButtonState() {
+      const unlockBtn = document.getElementById("btn-unlock-download");
+      const unlockedRow = document.getElementById("unlocked-actions-row");
+      const aiTweakRow = document.getElementById("ai-tweak-row");
+      const freeClaimed = Boolean(currentUserDoc && currentUserDoc.freeResumeClaimed === true);
+
+      if (isDraftUnlocked) {
+        unlockBtn.classList.add("hidden");
+        unlockedRow.classList.remove("hidden");
+        aiTweakRow.classList.add("hidden");
+      } else {
+        unlockBtn.classList.remove("hidden");
+        unlockedRow.classList.add("hidden");
+        aiTweakRow.classList.toggle("hidden", currentPassesRemaining <= 0);
+        unlockBtn.textContent = freeClaimed
+          ? `Yes, I'm Happy — Unlock & Download PDF (${REPEAT_RESUME_COST} Tokens)`
+          : "Yes, I'm Happy — Claim Free Resume & Download PDF";
+      }
+
+      document.getElementById("ai-passes-note").textContent = isDraftUnlocked
+        ? "This resume is unlocked. You can edit and re-download anytime, or tap Start New Draft."
+        : `AI polish passes remaining on this draft: ${currentPassesRemaining} of ${MAX_AI_PASSES} • Manual editing is unlimited.`;
+    }
+
+    // --- Screenshot & Copy Deterrent Shield (Active Only While Locked) ---
+    const previewShell = document.getElementById("preview-shell");
+    const shieldOverlayMsg = document.getElementById("shield-overlay-msg");
+
+    function triggerShieldBlur() {
+      if (!isDraftUnlocked && currentDraftResume) {
+        previewShell.classList.add("shield-blur");
+      }
+    }
+
+    shieldOverlayMsg.addEventListener("click", () => {
+      previewShell.classList.remove("shield-blur");
+    });
+
+    previewShell.addEventListener("contextmenu", (e) => {
+      if (!isDraftUnlocked) e.preventDefault();
+    });
+    previewShell.addEventListener("copy", (e) => {
+      if (!isDraftUnlocked) {
+        e.preventDefault();
+        showToast("Unlock your resume to copy or download clean text.", "error");
+      }
+    });
+
+    window.addEventListener("blur", triggerShieldBlur);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") triggerShieldBlur();
+    });
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "PrintScreen" && !isDraftUnlocked && currentDraftResume) {
+        triggerShieldBlur();
+        showToast("Preview protected. Click Download PDF when you are happy with your resume.", "error");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!isDraftUnlocked && currentDraftResume && (e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "p" || e.key.toLowerCase() === "s")) {
+        e.preventDefault();
+        showToast("Click Yes, I'm Happy — Download PDF to save a clean copy.", "error");
+      }
+    });
+
+    // --- Call Cloud Run: Generate & Unlock ---
+    async function requestAiGeneration(tweakNote = "") {
+      if (!currentUser) {
+        window.location.href = "home.html?returnTo=mommyjobs.html";
+        return;
+      }
+
+      const inputs = collectBuilderInputs();
+      if (!inputs.contact.fullName) {
+        showToast("Please enter your full name first.", "error");
+        return;
+      }
+
+      const genBtn = document.getElementById("btn-generate-resume");
+      const tweakBtn = document.getElementById("btn-ai-tweak");
+      genBtn.disabled = true;
+      tweakBtn.disabled = true;
+      genBtn.textContent = "Building with AI...";
+
+      try {
+        const idToken = await currentUser.getIdToken();
+        const payload = {
+          action: "generate",
+          ...inputs,
+          tweakNote,
+          startNew: isDraftUnlocked,
+          fileBase64: uploadedFilePayload ? uploadedFilePayload.fileBase64 : "",
+          fileMimeType: uploadedFilePayload ? uploadedFilePayload.fileMimeType : ""
+        };
+
+        const res = await fetch(RESUME_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${idToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 402) {
+            showToast(data.error || "Insufficient tokens. Top up to build a new resume.", "error");
+            openWalletModal();
+            return;
+          }
+          throw new Error(data.error || "Could not generate resume.");
+        }
+
+        currentDraftResume = data.resume;
+        isDraftUnlocked = false;
+        currentPassesRemaining = data.passesRemaining ?? 0;
+        document.getElementById("rb-tweak-input").value = "";
+        populateManualEditor(currentDraftResume);
+        renderResumePreview();
+        showToast("Tailored resume ready! Review, edit if needed, or click Download.", "success");
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "AI generation failed.", "error");
+      } finally {
+        genBtn.disabled = false;
+        tweakBtn.disabled = false;
+        genBtn.textContent = "Build Tailored Resume";
+      }
+    }
+
+    document.getElementById("btn-generate-resume").addEventListener("click", () => requestAiGeneration(""));
+    document.getElementById("btn-ai-tweak").addEventListener("click", () => {
+      const note = document.getElementById("rb-tweak-input").value.trim();
+      if (!note) {
+        showToast("Type what you would like Gemini to adjust first.", "error");
+        return;
+      }
+      requestAiGeneration(note);
+    });
+
+    async function unlockAndDownloadResume() {
+      if (!currentUser || !currentDraftResume) return;
+
+      const freeClaimed = Boolean(currentUserDoc && currentUserDoc.freeResumeClaimed === true);
+      const tokens = currentUserDoc ? Number(currentUserDoc.tokens || 0) : 0;
+
+      if (freeClaimed && !isDraftUnlocked && tokens < REPEAT_RESUME_COST) {
+        showToast(`You need ${REPEAT_RESUME_COST} tokens to unlock a new resume.`, "error");
+        openWalletModal();
+        return;
+      }
+
+      const unlockBtn = document.getElementById("btn-unlock-download");
+      unlockBtn.disabled = true;
+      const origText = unlockBtn.textContent;
+      unlockBtn.textContent = "Unlocking & Building PDF...";
+
+      try {
+        const idToken = await currentUser.getIdToken();
+        const inputs = collectBuilderInputs();
+
+        const res = await fetch(RESUME_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${idToken}`
+          },
+          body: JSON.stringify({
+            action: "unlock",
+            contact: inputs.contact,
+            targetJobTitle: inputs.targetJob.title,
+            resume: currentDraftResume
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 402) {
+            showToast(data.error || "Insufficient tokens.", "error");
+            openWalletModal();
+            return;
+          }
+          throw new Error(data.error || "Unlock failed.");
+        }
+
+        isDraftUnlocked = true;
+        previewShell.classList.remove("locked", "shield-blur");
+        renderResumePreview();
+        generateCleanAtsPdf(inputs.contact, currentDraftResume);
+
+        showToast(
+          data.wasFree
+            ? "Free resume claimed and PDF downloaded!"
+            : "Resume unlocked (10 tokens) and PDF downloaded!",
+          "success"
+        );
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Could not unlock resume.", "error");
+      } finally {
+        unlockBtn.disabled = false;
+        if (!isDraftUnlocked) unlockBtn.textContent = origText;
+      }
+    }
+
+    document.getElementById("btn-unlock-download").addEventListener("click", unlockAndDownloadResume);
+    document.getElementById("btn-redownload-pdf").addEventListener("click", () => {
+      if (!isDraftUnlocked || !currentDraftResume) return;
+      generateCleanAtsPdf(collectBuilderInputs().contact, currentDraftResume);
+    });
+    document.getElementById("btn-copy-cover-letter").addEventListener("click", async () => {
+      if (!isDraftUnlocked || !currentDraftResume || !currentDraftResume.coverLetter) return;
+      try {
+        await navigator.clipboard.writeText(currentDraftResume.coverLetter);
+        showToast("Cover letter copied to clipboard!", "success");
+      } catch {
+        showToast("Could not copy automatically—select it inside the manual editor.", "error");
+      }
+    });
+
+    // --- Clean Selectable-Text ATS PDF Export (jsPDF) ---
+    function generateCleanAtsPdf(contact, resume) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("PDF library is still loading—tap Download again in a moment.", "error");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: "pt", format: "letter" });
+      const margin = 48;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const maxWidth = pageWidth - margin * 2;
+      let y = 52;
+
+      function ensureSpace(needed) {
+        if (y + needed > pageHeight - 48) {
+          pdf.addPage();
+          y = 52;
+        }
+      }
+
+      function addHeading(title) {
+        ensureSpace(28);
+        y += 8;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(10.5);
+        pdf.setTextColor(40, 40, 50);
+        pdf.text(title.toUpperCase(), margin, y);
+        y += 4;
+        pdf.setDrawColor(210, 210, 220);
+        pdf.setLineWidth(0.75);
+        pdf.line(margin, y, pageWidth - margin, y);
+        y += 14;
+      }
+
+      // Header
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(20);
+      pdf.setTextColor(20, 24, 35);
+      pdf.text(contact.fullName || "Resume", margin, y);
+      y += 18;
+
+      if (resume.headline) {
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.setTextColor(180, 50, 100);
+        pdf.text(resume.headline, margin, y);
+        y += 15;
+      }
+
+      const contactStr = [contact.email, contact.phone, contact.location].filter(Boolean).join("  |  ");
+      if (contactStr) {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9.5);
+        pdf.setTextColor(95, 100, 115);
+        pdf.text(contactStr, margin, y);
+        y += 14;
+      }
+
+      if (resume.summary) {
+        addHeading("Professional Summary");
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(35, 38, 46);
+        const lines = pdf.splitTextToSize(resume.summary, maxWidth);
+        ensureSpace(lines.length * 14);
+        pdf.text(lines, margin, y);
+        y += lines.length * 14 + 4;
+      }
+
+      if (resume.coreSkills && resume.coreSkills.length) {
+        addHeading("Core Skills");
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(35, 38, 46);
+        const skillsLine = pdf.splitTextToSize(resume.coreSkills.join("  •  "), maxWidth);
+        ensureSpace(skillsLine.length * 14);
+        pdf.text(skillsLine, margin, y);
+        y += skillsLine.length * 14 + 4;
+      }
+
+      if (resume.experience && resume.experience.length) {
+        addHeading("Experience");
+        for (const exp of resume.experience) {
+          ensureSpace(44);
+          pdf.setFont("helvetica", "bold");
+          pdf.setFontSize(10.5);
+          pdf.setTextColor(20, 24, 35);
+          pdf.text(exp.role || "", margin, y);
+          if (exp.dates) {
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(9.5);
+            pdf.setTextColor(100, 105, 115);
+            pdf.text(exp.dates, pageWidth - margin, y, { align: "right" });
+          }
+          y += 13;
+
+          if (exp.organization) {
+            pdf.setFont("helvetica", "italic");
+            pdf.setFontSize(9.5);
+            pdf.setTextColor(75, 80, 95);
+            pdf.text(exp.organization, margin, y);
+            y += 14;
+          }
+
+          pdf.setFont("helvetica", "normal");
+          pdf.setFontSize(9.8);
+          pdf.setTextColor(35, 38, 46);
+          for (const bullet of exp.bullets || []) {
+            const bLines = pdf.splitTextToSize("•  " + bullet, maxWidth - 10);
+            ensureSpace(bLines.length * 13 + 4);
+            pdf.text(bLines, margin + 8, y);
+            y += bLines.length * 13 + 2;
+          }
+          y += 6;
+        }
+      }
+
+      if (resume.education && resume.education.length) {
+        addHeading("Education");
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(35, 38, 46);
+        for (const ed of resume.education) {
+          const eLines = pdf.splitTextToSize("•  " + ed, maxWidth - 10);
+          ensureSpace(eLines.length * 14);
+          pdf.text(eLines, margin + 8, y);
+          y += eLines.length * 14 + 2;
+        }
+      }
+
+      if (resume.coverLetter) {
+        pdf.addPage();
+        y = 56;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(14);
+        pdf.setTextColor(20, 24, 35);
+        pdf.text("Cover Letter", margin, y);
+        y += 22;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10.5);
+        pdf.setTextColor(35, 38, 46);
+        const clLines = pdf.splitTextToSize(resume.coverLetter, maxWidth);
+        for (const line of clLines) {
+          ensureSpace(15);
+          pdf.text(line, margin, y);
+          y += 15;
+        }
+      }
+
+      const safeFileName = (contact.fullName || "MommyJobs_Resume").replace(/[^a-z0-9]+/gi, "_") + "_Resume.pdf";
+      pdf.save(safeFileName);
+    }
+
+    initMomBaselineChecklist();
     renderSmartLinks();
     renderPlatforms();
-    fetchJobs(true);
+    loadAllJobs();
   </script>
 </body>
 </html>
